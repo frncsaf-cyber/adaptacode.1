@@ -178,3 +178,29 @@ details.adv summary{cursor:pointer;font-weight:600;color:var(--mute)}
  .auth{grid-template-columns:minmax(0,1fr)}.auth .hero{padding-block:2.5rem;min-height:220px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* barra superior: mismo degradado del login, con letras claras en tema claro y oscuro */
+.topbar{background:linear-gradient(90deg,#123a5c 0%,#1a5a7a 45%,#1f7a54 100%);border-bottom-color:rgba(255,255,255,.14);color:#fff}
+.topbar .brand,.topbar .user-chip,.topbar-link{color:#fff}
+.topbar .brand-mark{background:rgba(255,255,255,.18)}
+.topbar .nav a{color:rgba(255,255,255,.85)}
+.topbar .nav a:hover{background:rgba(255,255,255,.12);color:#fff}
+.topbar .nav a[aria-current="page"]{background:rgba(255,255,255,.2);color:#fff}
+.topbar .btn.ghost{color:#fff;border-color:rgba(255,255,255,.45)}
+.topbar .btn.ghost:hover{background:rgba(255,255,255,.14)}
+.topbar .course-pick select{background:#fff;color:#16222b;border-color:transparent}
+.topbar :focus-visible{outline-color:#fff}
+
+/* círculos del login: movimiento suave y visible */
+.bg-anim span{animation-name:flotar;animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate}
+.bg-anim .b1{animation-duration:7s}
+.bg-anim .b2{animation-duration:6s}
+.bg-anim .b3{animation-duration:5s}
+.bg-anim .b4{animation-duration:8s}
+.bg-anim .b5{animation-duration:4.5s}
+@keyframes flotar{
+  from{transform:translate3d(-18px,-14px,0) scale(.97)}
+  to{transform:translate3d(30px,24px,0) scale(1.05)}
+}
+/* con "reducir movimiento" activado, los círculos se mueven mucho más lento */
+@media (prefers-reduced-motion:reduce){.bg-anim span{animation:flotar 18s ease-in-out infinite alternate!important}}
