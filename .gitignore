@@ -1,0 +1,34 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors / IDE
+.vscode/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# Logs / temp
+*.log
+*.tmp
+*.bak
+*.swp
+~$*
+
+# Build / entorno
+target/
+build/
+out/
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Java / Maven
+*.class
+.mvn/wrapper/maven-wrapper.jar
+hs_err_pid*
+replay_pid*

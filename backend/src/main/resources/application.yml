@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: adaptacode-backend
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/adaptacode?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+server:
+  port: ${PORT:8080}
+
+adaptacode:
+  seed-demo: ${SEED_DEMO:true}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5500,http://127.0.0.1:5500,http://localhost:5173}
+  jwt:
+    secret: ${JWT_SECRET:adaptacode-dev-secret-key-no-usar-en-produccion-32-bytes-min}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:86400}
+  tutor:
+    llm:
+      enabled: ${LLM_ENABLED:false}
+      api-url: ${LLM_API_URL:https://api.openai.com/v1/chat/completions}
+      api-key: ${LLM_API_KEY:}
+      model: ${LLM_MODEL:gpt-4o-mini}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

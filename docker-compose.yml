@@ -1,0 +1,36 @@
+# Levanta MySQL + AdaptaCode (API y frontend en el mismo puerto).
+#   docker compose up --build   ->   http://localhost:8080
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: adaptacode
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-adaptacode}
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_PASSWORD:-adaptacode}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:mysql://db:3306/adaptacode?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:-adaptacode}
+      JWT_SECRET: ${JWT_SECRET:-cambia-este-secreto-por-una-clave-larga-y-segura-en-produccion-32bytes}
+      SEED_DEMO: ${SEED_DEMO:-true}
+      LLM_ENABLED: ${LLM_ENABLED:-false}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+
+volumes:
+  dbdata:

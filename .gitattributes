@@ -1,0 +1,11 @@
+# Normaliza finales de línea (evita ruido en Windows/Linux)
+* text=auto eol=lf
+
+# Binarios
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.ico binary
+*.jar binary
