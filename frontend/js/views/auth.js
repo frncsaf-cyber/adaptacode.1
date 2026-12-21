@@ -6,10 +6,14 @@ import { $, esc, fieldErrors } from "../ui.js";
 export default function render(root, { mode }) {
   const reg = mode === "registro";
   root.innerHTML = `<div class="auth"><section class="hero" aria-label="Presentación">
-    <div class="brand">AdaptaCode<span class="beta">BETA</span></div>
-    <h1>Aprende a programar a tu ritmo, con un tutor que se adapta a ti.</h1>
-    <p>La plataforma mide tus aciertos y errores en cada intento, ajusta la dificultad, inserta repasos cuando hacen falta y te da pistas sin regalarte la respuesta.</p>
-    <ul><li>Ejercicios que se ejecutan en tu navegador con pruebas automáticas</li><li>Tutor con pistas en tres niveles</li><li>Seguimiento del grupo para el docente</li></ul>
+    <div class="bg-anim" aria-hidden="true">
+      <span class="b1"></span><span class="b2"></span><span class="b3"></span><span class="b4"></span><span class="b5"></span>
+      <div class="bg-grid"></div>
+    </div>
+    <div class="hero-inner">
+      <h1 class="brand">AdaptaCode</h1>
+      <p class="tagline">Aprende programación a tu ritmo.</p>
+    </div>
   </section>
   <section class="formwrap"><form class="box" id="authf" novalidate>
     <h2 style="font-size:1.4rem">${reg ? "Crear cuenta" : "Iniciar sesión"}</h2>
@@ -24,7 +28,7 @@ export default function render(root, { mode }) {
     <div class="err" id="aerr" role="alert"></div>
     <button class="btn block" id="submit" type="submit">${reg ? "Crear cuenta" : "Entrar"}</button>
     <p class="mute small" style="text-align:center;margin-top:1rem">${reg ? "¿Ya tienes cuenta?" : "¿Primera vez?"} <a href="#/${reg ? "login" : "registro"}">${reg ? "Inicia sesión" : "Crea una cuenta"}</a></p>
-    ${reg ? "" : `<div class="demo"><b>Cuentas de prueba (beta)</b><br>Estudiante: <code>alumno@demo.mx</code> · Docente: <code>docente@demo.mx</code><br>Contraseña: <code>demo123</code><br>
+    ${reg ? "" : `<div class="demo"><b>Cuentas de prueba</b><br>Estudiante: <code>alumno@demo.mx</code> · Docente: <code>docente@demo.mx</code><br>Contraseña: <code>demo123</code><br>
       <button type="button" class="linkbtn" data-demo="alumno@demo.mx">Entrar como estudiante</button> · <button type="button" class="linkbtn" data-demo="docente@demo.mx">Entrar como docente</button></div>`}
   </form></section></div>`;
 

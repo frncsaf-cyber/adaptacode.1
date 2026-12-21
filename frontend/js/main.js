@@ -21,14 +21,7 @@ const TEACHER_ONLY = new Set(["docente", "curso"]);
 const app = $("#app");
 let shellFor = null; // clave del usuario para el que se dibujó la estructura
 
-/* ---------- tema ---------- */
-try { const t = localStorage.getItem("adaptacode.theme"); if (t) document.documentElement.dataset.theme = t; } catch (_) { /* sin almacenamiento */ }
-function toggleTheme() {
-  const root = document.documentElement;
-  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
-  root.dataset.theme = dark ? "light" : "dark";
-  try { localStorage.setItem("adaptacode.theme", root.dataset.theme); } catch (_) { /* sin almacenamiento */ }
-}
+// (tema manual eliminado: se usa el tema claro por defecto)
 
 /* ---------- sesión ---------- */
 export async function startSession(authResponse) {
@@ -75,18 +68,24 @@ function drawShell() {
   const u = state.user;
   const links = isTeacher()
     ? [["docente", "Mis cursos"]]
-    : [["inicio", "Inicio"], ["ruta", "Ruta de aprendizaje"], ["progreso", "Mi progreso"], ["unirse", "Unirse a un curso"]];
+    : [["inicio", "Inicio"], ["ruta", "Mi ruta"], ["progreso", "Mi progreso"]];
   const picker = isStudent() && state.courses.length
-    ? `<div class="course-pick"><label for="course-sel">Curso</label><select id="course-sel" aria-label="Curso activo">${state.courses.map((c) => `<option value="${c.id}" ${c.id === state.courseId ? "selected" : ""}>${esc(c.title)}</option>`).join("")}</select></div>`
+    ? `<label class="course-pick" title="Curso activo"><span class="sr">Curso</span><select id="course-sel" aria-label="Curso activo">${state.courses.map((c) => `<option value="${c.id}" ${c.id === state.courseId ? "selected" : ""}>${esc(c.title)}</option>`).join("")}</select></label>`
     : "";
-  app.innerHTML = `<div class="shell"><aside class="side">
-    <a class="brand" href="#/${isTeacher() ? "docente" : "inicio"}">AdaptaCode<span class="beta">BETA</span></a><div class="ver">v0.9 · ${isTeacher() ? "docente" : "estudiante"}</div>
-    ${picker}
-    <nav class="nav" aria-label="Principal">${links.map(([k, n]) => `<a href="#/${k}" data-nav="${k}">${n}</a>`).join("")}</nav>
-    <div class="me"><b title="${esc(u.fullName)}">${esc(u.fullName)}</b><span id="me-level" class="small">${isStudent() ? `Nivel ${u.level} · ${esc(u.levelName)} · ${u.xp} XP` : "Docente"}</span>
-    <div class="row"><button class="btn sm" id="btn-theme" type="button">Tema</button><button class="btn sm" id="btn-logout" type="button">Salir</button></div></div>
-  </aside><main class="main" id="view" tabindex="-1"></main></div>`;
-  $("#btn-theme").onclick = toggleTheme;
+  const firstName = esc((u.fullName || "").split(" ")[0] || "Usuario");
+  app.innerHTML = `<div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#/${isTeacher() ? "docente" : "inicio"}"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>AdaptaCode</a>
+      <nav class="nav" aria-label="Principal">${links.map(([k, n]) => `<a href="#/${k}" data-nav="${k}">${n}</a>`).join("")}</nav>
+      <div class="topbar-right">
+        ${picker}
+        ${isStudent() ? `<a class="topbar-link" href="#/unirse">Unirme a un curso</a>` : ""}
+        <span class="user-chip" title="${esc(u.fullName)}">${firstName}</span>
+        <button class="btn ghost sm" id="btn-logout" type="button">Salir</button>
+      </div>
+    </header>
+    <main class="main" id="view" tabindex="-1"></main>
+  </div>`;
   $("#btn-logout").onclick = () => logout();
   const sel = $("#course-sel");
   if (sel) sel.onchange = () => setCourse(sel.value);
