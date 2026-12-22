@@ -95,6 +95,31 @@ class PlacementServiceTest {
     }
 
     @Test
+    void teacherCannotAssignStudentWithoutPlacementResult() {
+        User owner = new User();
+        setId(owner, 1L);
+        Course course = new Course();
+        setId(course, 99L);
+        course.setTeacher(owner);
+        course.setIsActive(true);
+
+        User student = new User();
+        setId(student, 10L);
+        student.setRole(Role.STUDENT);
+        student.setIsActive(true);
+
+        when(courseRepo.findById(99L)).thenReturn(Optional.of(course));
+        when(userRepo.findById(10L)).thenReturn(Optional.of(student));
+        when(enrollmentRepo.existsByStudentIdAndStatus(10L, EnrollmentStatus.ACTIVE)).thenReturn(false);
+        when(resultRepo.existsByStudentId(10L)).thenReturn(false);
+
+        ApiException ex = assertThrows(ApiException.class, () -> service.assignStudentToCourse(1L, 99L, 10L));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+        assertEquals("PLACEMENT_REQUIRED", ex.getCode());
+        verify(enrollmentRepo, never()).save(any());
+    }
+
+    @Test
     void pendingStudentsSuggestsMatchingCourseOrNullWhenMissing() {
         User teacher = new User();
         setId(teacher, 1L);

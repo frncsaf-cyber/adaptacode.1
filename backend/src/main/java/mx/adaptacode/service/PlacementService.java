@@ -185,6 +185,10 @@ public class PlacementService {
         if (enrollmentRepository.existsByStudentIdAndStatus(studentId, EnrollmentStatus.ACTIVE)) {
             throw new ApiException(HttpStatus.CONFLICT, "ALREADY_ENROLLED", "Este alumno ya está asignado a una clase.");
         }
+        if (!resultRepository.existsByStudentId(studentId)) {
+            throw new ApiException(HttpStatus.CONFLICT, "PLACEMENT_REQUIRED",
+                    "Solo se pueden asignar alumnos que ya completaron la prueba de nivel.");
+        }
 
         Enrollment enrollment = enrollmentRepository.findByCourseIdAndStudentId(courseId, studentId)
                 .orElseGet(() -> {

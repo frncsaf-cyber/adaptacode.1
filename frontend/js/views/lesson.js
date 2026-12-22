@@ -129,14 +129,18 @@ export default async function render(root, { id }) {
       ORDER_LINES: "Ordena las líneas",
     }[q.type] || q.type;
 
+    const expectedHtml = !feedback?.correct && feedback?.correctAnswerDisplay
+      ? (q.type === "ORDER_LINES" || feedback.correctAnswerDisplay.includes("\n")
+          ? `<div class="small" style="margin-top:.45rem">Respuesta esperada:</div><pre class="quiz-code expected-code"><code>${esc(feedback.correctAnswerDisplay)}</code></pre>`
+          : `<p class="small" style="margin-top:.35rem">Respuesta esperada: <code class="mono">${esc(feedback.correctAnswerDisplay)}</code></p>`)
+      : "";
+
     const feedbackHtml = feedback
       ? `<div class="lesson-feedback ${feedback.correct ? "ok" : "bad"}" role="status" aria-live="polite">
-          <div>
+          <div style="flex:1;min-width:0">
             <b>${feedback.correct ? "¡Correcto!" : "Incorrecto"}</b>
             <p>${esc(feedback.explanation)}</p>
-            ${!feedback.correct && feedback.correctAnswerDisplay
-              ? `<p class="small" style="margin-top:.35rem">Respuesta esperada: <code class="mono">${esc(feedback.correctAnswerDisplay)}</code></p>`
-              : ""}
+            ${expectedHtml}
           </div>
           <button type="button" class="btn ${feedback.correct ? "" : "danger"}" id="continue">
             ${feedback.attemptStatus === "COMPLETED"

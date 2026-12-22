@@ -277,6 +277,7 @@ details.adv summary{cursor:pointer;font-weight:600;color:var(--mute)}
 .lesson-feedback.ok b{color:var(--ok)}
 .lesson-feedback.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--ink)}
 .lesson-feedback.bad b{color:var(--bad)}
+.expected-code{margin:.3rem 0 0;padding:.65rem .85rem;font-size:.82rem;line-height:1.55;white-space:pre}
 
 .lesson-finish{padding:2rem 1.5rem;text-align:center}
 .finish-icon{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin:0 auto .8rem;font-size:1.7rem;font-weight:700;color:#fff}
