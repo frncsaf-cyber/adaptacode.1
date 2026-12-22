@@ -18,8 +18,8 @@ export default async function render(root, { id }) {
   let dirty = false;
 
   root.innerHTML = `<div class="head"><div><h1>${esc(ex.title)}</h1>
-    <p>${esc(ex.topicName)} · dificultad <span title="${ex.difficulty} de 3">${dots(ex.difficulty)}</span> <span id="solved-pill">${solved ? `<span class="pill ok">Resuelto</span>` : ""}</span></p></div>
-    <div class="actions"><a class="btn ghost" href="#/ruta">← Volver a la ruta</a></div></div>
+    <p>${esc(ex.topicName)} ? dificultad <span title="${ex.difficulty} de 3">${dots(ex.difficulty)}</span> <span id="solved-pill">${solved ? `<span class="pill ok">Resuelto</span>` : ""}</span></p></div>
+    <div class="actions"><a class="btn ghost" href="#/ruta">? Volver a la ruta</a></div></div>
   <div class="ex"><div style="min-width:0">
     <div class="callout" style="margin-bottom:.8rem">${esc(ex.prompt)}</div>
     <div class="editor"><div class="bar2"><span>${esc(ex.fnName)}.js</span><span>Ctrl + Enter para ejecutar · Esc y Tab para salir del editor</span></div>
@@ -97,14 +97,18 @@ export default async function render(root, { id }) {
       addMsg((res.passed ? "<b>¡Correcto!</b>" : "") + (res.passed ? "" : res.tutorDiagnosis) + extra);
       refreshUser({ ...state.user, xp: res.totalXp, level: res.level, levelName: res.levelName, currentStreak: res.currentStreak });
       if (res.passed) {
-        solved = true; $("#solved-pill", root).innerHTML = `<span class="pill ok">Resuelto</span>`;
+        solved = true; $("#solved-pill", root).innerHTML = `<span class="pill ok">✓ Resuelto</span>`;
         if (res.firstSolve) toast(`+${res.xpAwarded} XP`);
         if (res.level > prevLevel) toast(`¡Subiste a nivel ${res.level} · ${res.levelName}!`);
       }
       const rec = res.nextRecommendation;
+      const successGif = `<img src="assets/donexd.gif" alt="Ejercicio correcto" style="width:88px;height:88px;object-fit:contain;border-radius:10px;flex:0 0 auto">`;
       $("#next", root).innerHTML = res.passed && rec && rec.kind !== "DONE" && rec.exerciseId
-        ? `<div class="callout"><b>${rec.kind === "REVIEW" ? "Repaso sugerido" : "Siguiente"}: ${esc(rec.exerciseTitle)}</b>${esc(rec.reason || "")}<div style="margin-top:.6rem"><a class="btn" href="#/ejercicio/${rec.exerciseId}">Ir al ejercicio</a></div></div>`
-        : res.passed ? `<div class="callout"><b>Terminaste toda la ruta.</b>Buen trabajo.</div>` : "";
+        ? `<div class="callout" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">
+             ${successGif}
+             <div style="min-width:220px;flex:1"><b>${rec.kind === "REVIEW" ? "Repaso sugerido" : "Siguiente"}: ${esc(rec.exerciseTitle)}</b><p class="mute" style="margin:.2rem 0 0">${esc(rec.reason || "")}</p><div style="margin-top:.7rem"><a class="btn" href="#/ejercicio/${rec.exerciseId}">Ir al ejercicio</a></div></div>
+           </div>`
+        : res.passed ? `<div class="callout" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">${successGif}<div><b>¡Terminaste toda la ruta!</b><p class="mute" style="margin:.2rem 0 0">Buen trabajo.</p></div></div>` : "";
     } catch (e) {
       addMsg(`No pude registrar este intento: ${esc(e.message)}`);
       toast(e.message, "bad");
