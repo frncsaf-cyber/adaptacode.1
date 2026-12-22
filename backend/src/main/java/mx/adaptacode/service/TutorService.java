@@ -22,6 +22,10 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -43,6 +47,7 @@ public class TutorService {
     private final AppProperties properties;
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+    private final ConcurrentHashMap<Long, Deque<Long>> llmCallsByUser = new ConcurrentHashMap<>();
 
     public TutorService(
             TutorMessageRepository messageRepository,
@@ -196,49 +201,59 @@ public class TutorService {
             return new ChatResponse(TutorSender.TUTOR, TutorSource.RULES, reply, hintsUsed);
         }
 
-        if (ERROR_INTENT.matcher(userText).find()) {
-            List<Attempt> attempts = attemptRepository.findByStudentIdAndCourseIdOrderByCreatedAtAsc(
-                    studentId, ex.getTopic().getCourse().getId());
-            Attempt lastForExercise = attempts.stream()
-                    .filter(a -> a.getExercise().getId().equals(exerciseId))
-                    .reduce((first, second) -> second)
-                    .orElse(null);
+        List<Attempt> attempts = attemptRepository.findByStudentIdAndCourseIdOrderByCreatedAtAsc(
+                studentId, ex.getTopic().getCourse().getId());
+        Attempt lastForExercise = attempts.stream()
+                .filter(a -> a.getExercise().getId().equals(exerciseId))
+                .reduce((first, second) -> second)
+                .orElse(null);
 
+        if (ERROR_INTENT.matcher(userText).find()) {
             if (lastForExercise == null) {
-                String reply = "Todavía no has ejecutado tu código. Pulsa <b>Ejecutar</b> y reviso qué pasó.";
+                String reply = "Todav?a no has ejecutado tu c?digo. Pulsa <b>Ejecutar</b> y reviso qu? pas?.";
                 saveMessage(student, ex, TutorSender.TUTOR, TutorSource.RULES, reply, null);
                 return new ChatResponse(TutorSender.TUTOR, TutorSource.RULES, reply, hintsUsed);
             }
             if (Boolean.TRUE.equals(lastForExercise.getPassed())) {
-                String reply = "Tu última ejecución pasó todas las pruebas.";
+                String reply = "Tu ?ltima ejecuci?n pas? todas las pruebas.";
                 saveMessage(student, ex, TutorSender.TUTOR, TutorSource.RULES, reply, null);
                 return new ChatResponse(TutorSender.TUTOR, TutorSource.RULES, reply, hintsUsed);
             }
         }
 
-        // Capa 2: LLM si está habilitado; si no, respuesta por reglas
-        String llmReply = tryLlmReply(ex, req.currentCode(), userText);
+        // Capa 2: LLM si est? habilitado; si no, respuesta por reglas
+        if (isLlmEnabled() && !allowLlmCall(studentId)) {
+            String limitMsg = "Llegaste al l?mite de ayuda con IA por ahora (para no gastar la cuota). Intenta en unos segundos o usa una pista / revisa tu ?ltimo error.";
+            saveMessage(student, ex, TutorSender.TUTOR, TutorSource.RULES, limitMsg, null);
+            return new ChatResponse(TutorSender.TUTOR, TutorSource.RULES, limitMsg, hintsUsed);
+        }
+        String llmReply = tryLlmReply(ex, req.currentCode(), userText, lastForExercise, studentId);
         if (llmReply != null) {
             saveMessage(student, ex, TutorSender.TUTOR, TutorSource.LLM, llmReply, null);
             return new ChatResponse(TutorSender.TUTOR, TutorSource.LLM, llmReply, hintsUsed);
         }
 
-        String fallback = "Puedo explicarte el error de tu última ejecución (escribe <i>\"qué error tengo\"</i>) o darte una <b>pista</b>. ¿Cuál prefieres?";
+        String fallback = "Puedo explicarte el error de tu ?ltima ejecuci?n (escribe <i>\"qu? error tengo\"</i>) o darte una <b>pista</b>. ?Cu?l prefieres?";
         saveMessage(student, ex, TutorSender.TUTOR, TutorSource.RULES, fallback, null);
         return new ChatResponse(TutorSender.TUTOR, TutorSource.RULES, fallback, hintsUsed);
     }
-
-    private String tryLlmReply(Exercise ex, String currentCode, String userQuestion) {
+    private String tryLlmReply(Exercise ex, String currentCode, String userQuestion, Attempt lastAttempt, Long studentId) {
         var llm = properties.tutor() != null ? properties.tutor().llm() : null;
         if (llm == null || !llm.enabled() || llm.apiKey() == null || llm.apiKey().isBlank()) {
             return null;
         }
+        if (userQuestion != null && userQuestion.length() > 600) {
+            userQuestion = userQuestion.substring(0, 600);
+        }
         try {
-            String systemPrompt = "Eres un tutor socrático de programación en JavaScript para AdaptaCode. "
-                    + "Reglas estrictas: NUNCA entregues la solución completa ni escribas la función terminada. "
-                    + "Responde en español en máximo 3 frases claras, señalando el concepto o error y terminando con una pregunta guía.";
+            String systemPrompt = "Eres un tutor socr?tico de programaci?n en JavaScript para AdaptaCode. "
+                    + "Reglas estrictas: NUNCA entregues la soluci?n completa, NUNCA escribas la funci?n terminada y NUNCA hagas el trabajo por el estudiante. "
+                    + "Tu rol es orientar: explica el concepto, se?ala el error o da una pista peque?a. "
+                    + "Responde en espa?ol en m?ximo 3 frases claras y termina con una pregunta gu?a para que el estudiante piense.";
+            String attemptContext = buildAttemptContext(lastAttempt);
             String userContext = "Ejercicio: " + ex.getTitle() + "\nEnunciado: " + ex.getPrompt()
-                    + "\nCódigo actual del estudiante:\n" + (currentCode != null ? currentCode : "(vacío)")
+                    + "\nC?digo actual del estudiante:\n" + (currentCode != null ? currentCode : "(vac?o)")
+                    + "\n?ltimo resultado de ejecuci?n:\n" + attemptContext
                     + "\nPregunta del estudiante: " + userQuestion;
 
             Map<String, Object> body = Map.of(
@@ -271,6 +286,42 @@ public class TutorService {
         } catch (Exception ignored) {
         }
         return null;
+    }
+
+    private String buildAttemptContext(Attempt lastAttempt) {
+        if (lastAttempt == null) return "Sin ejecuciones todav?a.";
+        StringBuilder sb = new StringBuilder();
+        sb.append("Aprobado: ").append(Boolean.TRUE.equals(lastAttempt.getPassed()) ? "s?" : "no");
+        if (lastAttempt.getPassedCases() != null && lastAttempt.getTotalCases() != null) {
+            sb.append(" (").append(lastAttempt.getPassedCases()).append("/").append(lastAttempt.getTotalCases()).append(" casos)");
+        }
+        if (lastAttempt.getErrorCategory() != null && !lastAttempt.getErrorCategory().isBlank()) {
+            sb.append("\nTipo de error: ").append(lastAttempt.getErrorCategory());
+        }
+        String results = lastAttempt.getTestResultsJson();
+        if (results != null && !results.isBlank()) {
+            String trimmed = results.length() > 700 ? results.substring(0, 700) + "..." : results;
+            sb.append("\nDetalle de pruebas (resumen): ").append(trimmed);
+        }
+        return sb.toString();
+    }
+
+    private boolean isLlmEnabled() {
+        var llm = properties.tutor() != null ? properties.tutor().llm() : null;
+        return llm != null && llm.enabled() && llm.apiKey() != null && !llm.apiKey().isBlank();
+    }
+
+    private boolean allowLlmCall(Long studentId) {
+        long now = System.currentTimeMillis();
+        long dayMs = 24L * 60 * 60 * 1000;
+        Deque<Long> q = llmCallsByUser.computeIfAbsent(studentId, k -> new ArrayDeque<>());
+        synchronized (q) {
+            while (!q.isEmpty() && now - q.peekFirst() > dayMs) q.pollFirst();
+            if (!q.isEmpty() && now - q.peekLast() < 10_000) return false; // enfriamiento 10s
+            if (q.size() >= 20) return false; // m?ximo 20 por d?a por alumno
+            q.addLast(now);
+            return true;
+        }
     }
 
     private Exercise verifyExerciseAccess(Long studentId, Long exerciseId) {

@@ -1,31 +1,75 @@
-// Ruta de aprendizaje: temas en orden, estado de cada ejercicio y repaso sugerido.
+// Ruta de aprendizaje: temas en orden y siguiente ejercicio recomendado.
 import { api } from "../api.js";
 import { state } from "../state.js";
-import { esc, pct, dots } from "../ui.js";
+import { esc, pct } from "../ui.js";
 
 export default async function render(root) {
   const rm = await api.roadmap(state.courseId);
   const rec = rm.recommendation;
   const recId = rec && rec.exerciseId;
+
+  const nextCard = (!rec || rec.kind === "DONE")
+    ? `<div class="callout"><b>¡Ruta completada!</b><p class="mute" style="margin-top:.2rem">${esc(rec?.reason || "Ya resolviste todos los ejercicios.")}</p></div>`
+    : `<div class="callout ${rec.kind === "REVIEW" ? "warn" : ""}">
+        <div class="small mute" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">${rec.kind === "REVIEW" ? "Repaso sugerido" : "Siguiente ejercicio"}</div>
+        <b style="font-size:1.1rem;display:block;margin:.25rem 0 .2rem">${esc(rec.exerciseTitle)}</b>
+        <p class="mute" style="margin:0">${esc(rec.reason)}</p>
+        <div style="margin-top:.8rem"><a class="btn" href="#/ejercicio/${rec.exerciseId}">${rec.kind === "REVIEW" ? "Repasar ahora" : "Continuar"}</a></div>
+      </div>`;
+
   const nodes = rm.topics.map((t, i) => {
-    const review = rec && rec.kind === "REVIEW" && rec.topicSlug === t.slug;
     const dot = t.done ? "done" : t.unlocked ? "cur" : "";
-    const reviewNode = review
-      ? `<div class="node"><div class="dot rev" aria-hidden="true">↺</div><div><h3>Repaso sugerido</h3><p class="mute small" style="margin:.2rem 0 .5rem">${esc(rec.reason)}</p>
-         <div class="chips"><a class="chip rec" href="#/ejercicio/${rec.exerciseId}">${esc(rec.exerciseTitle)}</a></div></div></div>` : "";
-    const chips = t.exercises.map((e) => t.unlocked
-      ? `<a class="chip ${e.solved ? "ok" : ""} ${e.id === recId ? "rec" : ""}" href="#/ejercicio/${e.id}" title="Dificultad ${e.difficulty} de 3">${e.solved ? "✓ " : ""}${esc(e.title)} <span class="mute" aria-hidden="true">${dots(e.difficulty)}</span></a>`
-      : `<span class="chip mute">${esc(e.title)}</span>`).join("");
-    return reviewNode + `<div class="node"><div class="dot ${dot}" aria-hidden="true">${t.done ? "✓" : i + 1}</div><div style="min-width:0">
-      <h3>${esc(t.title)} <span class="pill ${t.done ? "ok" : t.unlocked ? "" : "gray"}">${t.done ? "Completado" : t.unlocked ? "En curso" : "Bloqueado"}</span></h3>
-      <div class="mute small" style="margin:.2rem 0 .5rem">${t.solvedCount}/${t.totalCount} ejercicios · dominio ${pct(t.mastery)}</div><div class="chips">${chips}</div></div></div>`;
+    const status = t.done ? "Completado" : t.unlocked ? "Disponible" : "Bloqueado";
+    const statusCls = t.done ? "ok" : t.unlocked ? "" : "gray";
+
+    const chips = t.exercises.map((e) => {
+      if (!t.unlocked) return `<span class="chip mute" aria-disabled="true">${esc(e.title)}</span>`;
+      const isRec = e.id === recId;
+      const cls = `${e.solved ? "ok" : ""} ${isRec ? "rec" : ""}`.trim();
+      return `<a class="chip ${cls}" href="#/ejercicio/${e.id}" ${isRec ? 'aria-label="Siguiente: ' + esc(e.title) + '"' : ""}>${e.solved ? "✓ " : ""}${esc(e.title)}${isRec ? ' <span class="small" style="font-weight:700">(siguiente)</span>' : ""}</a>`;
+    }).join("");
+
+    return `<div class="node">
+      <div class="dot ${dot}" aria-hidden="true">${t.done ? "✓" : i + 1}</div>
+      <div style="min-width:0">
+        <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
+          <h3 style="margin:0">${esc(t.title)}</h3>
+          <span class="pill ${statusCls}">${status}</span>
+        </div>
+        <div class="mute small" style="margin:.25rem 0 .6rem">${t.solvedCount} de ${t.totalCount} ejercicios resueltos · ${pct(t.mastery)} de dominio</div>
+        <div class="chips">${chips}</div>
+      </div>
+    </div>`;
   }).join("");
 
-  root.innerHTML = `<div class="head"><div><h1>Mi ruta de aprendizaje</h1><p>${esc(rm.courseTitle)} · se ajusta con cada intento</p></div><span class="pill">Modo adaptativo activo</span></div>
-  <div class="grid g2" style="align-items:start"><div class="card"><div class="path">${nodes || `<div class="empty"><h2>Este curso aún no tiene contenido</h2>Avisa a tu docente para que agregue temas y ejercicios.</div>`}</div></div>
-  <div class="card"><h2>Cómo se adapta</h2><div class="list small">
-    <div class="item">Un tema se desbloquea al resolver todos los ejercicios del anterior.</div>
-    <div class="item">Si fallas más de la mitad de tus últimos intentos en el tema actual, se sugiere un <b>repaso</b> del tema previo.</div>
-    <div class="item">Si aciertas casi todo, se sugiere el ejercicio <b>más difícil</b> pendiente.</div>
-    <div class="item">Usar pistas reduce un poco los XP del ejercicio.</div></div></div></div>`;
+  root.innerHTML = `
+  <div class="head">
+    <div>
+      <h1>Mi ruta</h1>
+      <p>${esc(rm.courseTitle)}</p>
+    </div>
+  </div>
+
+  <div class="grid" style="gap:1rem;max-width:980px">
+    <div class="card">
+      <h2>Tu siguiente paso</h2>
+      ${nextCard}
+    </div>
+
+    <div class="card">
+      <h2>Temas</h2>
+      <p class="mute small" style="margin:-.2rem 0 1rem">Avanza en orden. Al completar un tema se desbloquea el siguiente.</p>
+      <div class="path">${nodes || `<div class="empty"><h2>Este curso aún no tiene contenido</h2><p>Avisa a tu docente para que agregue temas y ejercicios.</p></div>`}</div>
+    </div>
+
+    <details class="card">
+      <summary style="cursor:pointer;font-weight:700;color:var(--ink)">¿Cómo se elige el siguiente ejercicio?</summary>
+      <div class="list small" style="margin-top:.8rem">
+        <div class="item">Se desbloquea un tema cuando terminas el anterior.</div>
+        <div class="item">Si te cuesta un tema, la plataforma te sugiere un repaso.</div>
+        <div class="item">Si vas bien, te propone un ejercicio un poco más difícil.</div>
+        <div class="item">Las pistas te ayudan, pero dan un poco menos de XP.</div>
+      </div>
+    </details>
+  </div>`;
 }
