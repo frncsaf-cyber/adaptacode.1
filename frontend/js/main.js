@@ -7,33 +7,39 @@ const VIEWS = {
   login: () => import("./views/auth.js"),
   registro: () => import("./views/auth.js"),
   inicio: () => import("./views/home.js"),
+  lecciones: () => import("./views/lessons.js"),
+  leccion: () => import("./views/lesson.js"),
   ruta: () => import("./views/roadmap.js"),
   ejercicio: () => import("./views/exercise.js"),
   progreso: () => import("./views/progress.js"),
   unirse: () => import("./views/join.js"),
+  "prueba-nivel": () => import("./views/placement.js"),
+  espera: () => import("./views/waiting.js"),
   docente: () => import("./views/teacher-courses.js"),
   curso: () => import("./views/teacher-course.js"),
 };
 const PUBLIC = new Set(["login", "registro"]);
-const STUDENT_ONLY = new Set(["inicio", "ruta", "ejercicio", "progreso", "unirse"]);
+const STUDENT_ONLY = new Set(["inicio", "lecciones", "leccion", "ruta", "ejercicio", "progreso", "unirse", "prueba-nivel", "espera"]);
 const TEACHER_ONLY = new Set(["docente", "curso"]);
 
 const app = $("#app");
 let shellFor = null; // clave del usuario para el que se dibujó la estructura
 
-// (tema manual eliminado: se usa el tema claro por defecto)
-
 /* ---------- sesión ---------- */
 export async function startSession(authResponse) {
   setToken(authResponse.accessToken);
   state.user = authResponse.user;
+  state.placement = null;
   await loadCourses();
+  if (isStudent() && state.courses.length === 0) {
+    await loadPlacementStatus();
+  }
   shellFor = null;
-  go(state.user.role === "TEACHER" || state.user.role === "ADMIN" ? "/docente" : "/inicio");
+  go(homePath());
 }
 export function logout(message) {
   setToken(null);
-  state.user = null; state.courses = []; state.courseId = null; shellFor = null;
+  state.user = null; state.courses = []; state.courseId = null; state.placement = null; shellFor = null;
   if (message) toast(message, "bad");
   go("/login");
 }
@@ -43,9 +49,15 @@ async function loadCourses() {
   try { saved = Number(localStorage.getItem(LAST_COURSE_KEY)); } catch (_) { /* sin almacenamiento */ }
   state.courseId = state.courses.some((c) => c.id === saved) ? saved : state.courses[0]?.id ?? null;
 }
+export async function loadPlacementStatus() {
+  if (!isStudent()) { state.placement = null; return null; }
+  state.placement = await api.placementStatus();
+  return state.placement;
+}
 export async function refreshCourses(selectId) {
   await loadCourses();
   if (selectId) setCourse(selectId, false);
+  if (isStudent() && state.courses.length > 0) state.placement = null;
   shellFor = null;
 }
 function setCourse(id, rerender = true) {
@@ -61,22 +73,30 @@ export function refreshUser(user) {
 
 const isTeacher = () => state.user && (state.user.role === "TEACHER" || state.user.role === "ADMIN");
 const isStudent = () => state.user && state.user.role === "STUDENT";
+const homePath = () => {
+  if (isTeacher()) return "/docente";
+  if (state.courseId) return "/inicio";
+  return state.placement && state.placement.completed ? "/espera" : "/prueba-nivel";
+};
 export const go = (path) => { if (location.hash === "#" + path) route(); else location.hash = "#" + path; };
 
 /* ---------- estructura ---------- */
 function drawShell() {
   const u = state.user;
+  const hasCourse = isStudent() && state.courses.length > 0;
   const links = isTeacher()
     ? [["docente", "Mis cursos"]]
-    : [["inicio", "Inicio"], ["ruta", "Mi ruta"], ["progreso", "Mi progreso"]];
-  const picker = isStudent() && state.courses.length
+    : hasCourse
+      ? [["inicio", "Inicio"], ["lecciones", "Lecciones"], ["ruta", "Mi ruta"], ["progreso", "Mi progreso"]]
+      : [];
+  const picker = hasCourse
     ? `<label class="course-pick" title="Curso activo"><span class="sr">Curso</span><select id="course-sel" aria-label="Curso activo">${state.courses.map((c) => `<option value="${c.id}" ${c.id === state.courseId ? "selected" : ""}>${esc(c.title)}</option>`).join("")}</select></label>`
     : "";
   const firstName = esc((u.fullName || "").split(" ")[0] || "Usuario");
   app.innerHTML = `<div class="shell">
     <header class="topbar">
-      <a class="brand" href="#/${isTeacher() ? "docente" : "inicio"}"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>AdaptaCode</a>
-      <nav class="nav" aria-label="Principal">${links.map(([k, n]) => `<a href="#/${k}" data-nav="${k}">${n}</a>`).join("")}</nav>
+      <a class="brand" href="#${homePath()}"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>AdaptaCode</a>
+      ${links.length ? `<nav class="nav" aria-label="Principal">${links.map(([k, n]) => `<a href="#/${k}" data-nav="${k}">${n}</a>`).join("")}</nav>` : ""}
       <div class="topbar-right">
         ${picker}
         ${isStudent() ? `<a class="topbar-link" href="#/unirse">Unirme a un curso</a>` : ""}
@@ -97,6 +117,7 @@ function parse() {
   const parts = (location.hash.replace(/^#\/?/, "") || "").split("/").filter(Boolean);
   if (parts[0] === "docente" && parts[1] === "curso") return { name: "curso", params: { id: parts[2] } };
   if (parts[0] === "ejercicio") return { name: "ejercicio", params: { id: parts[1] } };
+  if (parts[0] === "leccion") return { name: "leccion", params: { id: parts[1] } };
   return { name: parts[0] || "", params: {} };
 }
 
@@ -112,14 +133,29 @@ export async function route() {
     if (mine === routeToken) mod.default(app, { ...params, mode: name });
     return;
   }
-  if (PUBLIC.has(name) || !VIEWS[name]) return go(isTeacher() ? "/docente" : "/inicio");
+  if (PUBLIC.has(name) || !VIEWS[name]) return go(homePath());
   if (isTeacher() && STUDENT_ONLY.has(name)) return go("/docente");
-  if (isStudent() && TEACHER_ONLY.has(name)) return go("/inicio");
-  if (isStudent() && name !== "unirse" && !state.courseId) return go("/unirse");
+  if (isStudent() && TEACHER_ONLY.has(name)) return go(homePath());
+
+  if (isStudent()) {
+    if (!state.courseId) {
+      if (!state.placement) {
+        try { await loadPlacementStatus(); } catch (_) { /* se reintenta en la vista */ }
+      }
+      const completed = !!(state.placement && state.placement.completed);
+      if (name === "prueba-nivel" && completed) return go("/espera");
+      if (name === "espera" && !completed) return go("/prueba-nivel");
+      if (name !== "unirse" && name !== "prueba-nivel" && name !== "espera") {
+        return go(completed ? "/espera" : "/prueba-nivel");
+      }
+    } else if (name === "prueba-nivel" || name === "espera") {
+      return go("/inicio");
+    }
+  }
 
   const key = state.user.id + ":" + state.courses.map((c) => c.id).join(",");
   if (shellFor !== key || !$("#view")) drawShell();
-  const nav = name === "curso" ? "docente" : name === "ejercicio" ? "ruta" : name;
+  const nav = name === "curso" ? "docente" : name === "ejercicio" ? "ruta" : name === "leccion" ? "lecciones" : name;
   document.querySelectorAll("[data-nav]").forEach((a) => {
     if (a.dataset.nav === nav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
@@ -146,8 +182,11 @@ addEventListener("hashchange", route);
     try {
       state.user = await api.me();
       await loadCourses();
+      if (isStudent() && !state.courseId) {
+        await loadPlacementStatus();
+      }
     } catch (_) { setToken(null); state.user = null; }
   }
-  if (!location.hash || location.hash === "#") location.hash = state.user ? (isTeacher() ? "#/docente" : "#/inicio") : "#/login";
+  if (!location.hash || location.hash === "#") location.hash = state.user ? "#" + homePath() : "#/login";
   else route();
 })();

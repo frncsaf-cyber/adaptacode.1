@@ -69,6 +69,7 @@ public class CourseService {
         Course course = new Course();
         course.setTitle(req.title().trim());
         course.setDescription(req.description());
+        course.setLevel(req.level() != null ? req.level() : CourseLevel.LOW);
         course.setTeacher(teacher);
         course.setSlug(generateUniqueSlug(req.title()));
         course.setJoinCode(generateJoinCode());
@@ -76,6 +77,18 @@ public class CourseService {
         course = courseRepository.save(course);
         cloneCurriculum(course);
 
+        return toSummary(course);
+    }
+
+    @Transactional
+    public CourseSummaryDto updateCourseLevel(Long teacherId, Long courseId, CourseLevel level) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "COURSE_NOT_FOUND", "Curso no encontrado."));
+        if (!course.getTeacher().getId().equals(teacherId)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "No eres el docente titular de este curso.");
+        }
+        course.setLevel(level);
+        course = courseRepository.save(course);
         return toSummary(course);
     }
 
@@ -169,12 +182,15 @@ public class CourseService {
     }
 
     private CourseSummaryDto toSummary(Course c) {
+        CourseLevel level = c.getLevel() != null ? c.getLevel() : CourseLevel.LOW;
         return new CourseSummaryDto(
                 c.getId(),
                 c.getSlug(),
                 c.getTitle(),
                 c.getDescription(),
                 c.getLanguage(),
+                level,
+                level.label(),
                 c.getJoinCode(),
                 c.getTeacher().getFullName()
         );

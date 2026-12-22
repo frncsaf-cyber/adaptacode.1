@@ -1,7 +1,9 @@
 package mx.adaptacode.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import mx.adaptacode.entity.CourseLevel;
 
 import java.util.List;
 
@@ -25,7 +27,12 @@ public final class CourseDtos {
     public record CreateCourseRequest(
             @NotBlank @Size(max = 150) String title,
             String description,
+            CourseLevel level,
             AdaptiveConfig adaptiveConfig
+    ) {}
+
+    public record UpdateCourseLevelRequest(
+            @NotNull CourseLevel level
     ) {}
 
     public record JoinCourseRequest(
@@ -38,6 +45,8 @@ public final class CourseDtos {
             String title,
             String description,
             String language,
+            CourseLevel level,
+            String levelLabel,
             String joinCode,
             String teacherName
     ) {}

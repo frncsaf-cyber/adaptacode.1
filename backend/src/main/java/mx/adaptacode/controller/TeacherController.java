@@ -1,7 +1,11 @@
 package mx.adaptacode.controller;
 
+import jakarta.validation.Valid;
+import mx.adaptacode.dto.CourseDtos.CourseSummaryDto;
+import mx.adaptacode.dto.CourseDtos.UpdateCourseLevelRequest;
 import mx.adaptacode.dto.TutorAndAnalyticsDtos.TeacherDashboardResponse;
 import mx.adaptacode.security.UserPrincipal;
+import mx.adaptacode.service.CourseService;
 import mx.adaptacode.service.TeacherDashboardService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -16,9 +20,20 @@ import org.springframework.web.bind.annotation.*;
 public class TeacherController {
 
     private final TeacherDashboardService dashboardService;
+    private final CourseService courseService;
 
-    public TeacherController(TeacherDashboardService dashboardService) {
+    public TeacherController(TeacherDashboardService dashboardService, CourseService courseService) {
         this.dashboardService = dashboardService;
+        this.courseService = courseService;
+    }
+
+    @PatchMapping("/level")
+    public ResponseEntity<CourseSummaryDto> updateLevel(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long courseId,
+            @Valid @RequestBody UpdateCourseLevelRequest request
+    ) {
+        return ResponseEntity.ok(courseService.updateCourseLevel(principal.id(), courseId, request.level()));
     }
 
     @GetMapping("/dashboard")

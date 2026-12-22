@@ -204,3 +204,92 @@ details.adv summary{cursor:pointer;font-weight:600;color:var(--mute)}
 }
 /* con "reducir movimiento" activado, los círculos se mueven mucho más lento */
 @media (prefers-reduced-motion:reduce){.bg-anim span{animation:flotar 18s ease-in-out infinite alternate!important}}
+
+/* ---------- prueba de nivel y espera ---------- */
+.quiz-wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:1rem}
+.quiz-card{padding:1.35rem}
+.quiz-meta{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.55rem}
+.quiz-bar{margin-bottom:1.1rem}
+.quiz-prompt{font-size:1.18rem;line-height:1.4;margin-bottom:.85rem}
+.quiz-code{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:.9rem 1rem;margin:0 0 1rem;font:.88rem/1.6 var(--fm);overflow-x:auto;white-space:pre}
+.quiz-options{display:grid;gap:.6rem}
+.quiz-opt{display:flex;align-items:center;gap:.7rem;text-align:left;width:100%;padding:.75rem .95rem;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:.95rem;transition:border-color .15s,background .15s}
+.quiz-opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.quiz-opt.selected{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.quiz-opt:disabled{opacity:.72;cursor:default}
+.quiz-opt-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.65rem;color:var(--accent);flex-shrink:0}
+.quiz-opt.selected .quiz-opt-dot{border-color:var(--accent)}
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;gap:.75rem;margin-top:.6rem;flex-wrap:wrap}
+.quiz-dots{display:flex;gap:.35rem;flex-wrap:wrap;justify-content:center}
+.qdot{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:var(--line)}
+.qdot.ans{background:var(--accent);opacity:.55}
+.qdot.cur{background:var(--accent);opacity:1;transform:scale(1.25)}
+.topbar-link-dark{color:var(--blue);font-weight:600;text-decoration:none}
+.topbar-link-dark:hover{text-decoration:underline}
+
+.waiting-wrap{max-width:540px;margin:1.2rem auto}
+.waiting-card{padding:1.6rem;text-align:center}
+.waiting-divider{display:flex;align-items:center;gap:.75rem;color:var(--mute);font-size:.82rem}
+.waiting-divider::before,.waiting-divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.waiting-card .field{text-align:left}
+
+/* ---------- docente: nivel de curso y asignación ---------- */
+.course-level-row{display:flex;align-items:center;gap:.5rem;margin-top:.55rem;flex-wrap:wrap}
+.course-lvl-sel,.assign-sel{width:auto;min-width:120px;padding:.35rem .55rem;font-size:.85rem;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px}
+.assign-sel{width:100%}
+
+/* ---------- lecciones estilo Duolingo ---------- */
+.lesson-path{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:1rem;position:relative}
+.lesson-path::before{content:"";position:absolute;left:24px;top:24px;bottom:24px;width:3px;background:var(--line);border-radius:99px}
+.lesson-step{display:grid;grid-template-columns:50px minmax(0,1fr);gap:.9rem;align-items:start;position:relative;z-index:1}
+.lesson-node-col{display:flex;justify-content:center;padding-top:.85rem}
+.lesson-node{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 1.05rem var(--fd);border:3px solid var(--panel);box-shadow:var(--shadow)}
+.lesson-node.done{background:var(--ok);color:#fff}
+.lesson-node.open{background:var(--accent);color:var(--accent-ink)}
+.lesson-node.locked{background:var(--line);color:var(--mute)}
+.lesson-card.locked{opacity:.68}
+.lesson-card.open{border-color:var(--accent)}
+.lesson-card.done{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.lesson-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem;flex-wrap:wrap}
+.lesson-card-foot{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+
+.lesson-topbar{display:flex;align-items:center;gap:.8rem}
+.lesson-progress{flex:1;height:12px;border-radius:99px}
+.hearts{display:inline-flex;align-items:center;gap:.2rem;white-space:nowrap}
+.heart{font-size:1.15rem;line-height:1}
+.heart.on{color:var(--bad)}
+.heart.off{color:var(--line)}
+
+.blank-slot{display:inline-block;min-width:60px;padding:.05rem .45rem;border-radius:5px;background:rgba(61,190,134,.22);border:1.5px dashed #3dbe86;color:#fff;font-weight:600;text-align:center}
+.chip-bank{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.2rem}
+.bank-chip{font-family:var(--fm);padding:.4rem .75rem;font-size:.88rem}
+
+.order-list{display:flex;flex-direction:column;gap:.55rem}
+.order-item{display:flex;align-items:center;gap:.65rem;padding:.55rem .7rem;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.order-num{width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:700 .78rem var(--fd);flex-shrink:0}
+.order-code{flex:1;font:.85rem/1.4 var(--fm);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.order-btns{display:flex;gap:.25rem;flex-shrink:0}
+
+.lesson-feedback{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 1.15rem;border-radius:12px;border:1.5px solid transparent;flex-wrap:wrap}
+.lesson-feedback b{display:block;font-size:1rem;margin-bottom:.15rem}
+.lesson-feedback p{margin:0;font-size:.92rem}
+.lesson-feedback.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ink)}
+.lesson-feedback.ok b{color:var(--ok)}
+.lesson-feedback.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--ink)}
+.lesson-feedback.bad b{color:var(--bad)}
+
+.lesson-finish{padding:2rem 1.5rem;text-align:center}
+.finish-icon{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin:0 auto .8rem;font-size:1.7rem;font-weight:700;color:#fff}
+.lesson-finish.ok .finish-icon{background:var(--ok)}
+.lesson-finish.bad .finish-icon{background:var(--bad)}
+
+@media (max-width:640px){
+  .quiz-card{padding:1rem}
+  .lesson-path::before{left:19px}
+  .lesson-step{grid-template-columns:40px minmax(0,1fr);gap:.65rem}
+  .lesson-node{width:38px;height:38px;font-size:.95rem}
+  .order-item{flex-wrap:wrap}
+  .lesson-feedback{flex-direction:column;align-items:stretch}
+  .lesson-feedback .btn{width:100%}
+  .quiz-nav{gap:.5rem}
+}

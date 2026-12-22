@@ -25,6 +25,10 @@ public class Course {
     @Column(nullable = false, columnDefinition = "ENUM('JAVASCRIPT')")
     private String language = "JAVASCRIPT";
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "ENUM('LOW','MEDIUM','HIGH')")
+    private CourseLevel level = CourseLevel.LOW;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "teacher_id", nullable = false)
     private User teacher;
@@ -66,6 +70,8 @@ public class Course {
     public void setDescription(String description) { this.description = description; }
     public String getLanguage() { return language; }
     public void setLanguage(String language) { this.language = language; }
+    public CourseLevel getLevel() { return level; }
+    public void setLevel(CourseLevel level) { this.level = level; }
     public User getTeacher() { return teacher; }
     public void setTeacher(User teacher) { this.teacher = teacher; }
     public String getJoinCode() { return joinCode; }

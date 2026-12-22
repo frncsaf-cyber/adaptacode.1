@@ -10,6 +10,7 @@ import java.util.Optional;
 public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
     Optional<Enrollment> findByCourseIdAndStudentId(Long courseId, Long studentId);
     boolean existsByCourseIdAndStudentIdAndStatus(Long courseId, Long studentId, EnrollmentStatus status);
+    boolean existsByStudentIdAndStatus(Long studentId, EnrollmentStatus status);
     List<Enrollment> findByStudentIdAndStatus(Long studentId, EnrollmentStatus status);
     List<Enrollment> findByCourseIdAndStatus(Long courseId, EnrollmentStatus status);
 }
