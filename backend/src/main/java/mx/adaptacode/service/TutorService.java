@@ -210,20 +210,20 @@ public class TutorService {
 
         if (ERROR_INTENT.matcher(userText).find()) {
             if (lastForExercise == null) {
-                String reply = "Todav?a no has ejecutado tu c?digo. Pulsa <b>Ejecutar</b> y reviso qu? pas?.";
+                String reply = "Todavía no has ejecutado tu código. Pulsa <b>Ejecutar</b> y reviso qué pasó.";
                 saveMessage(student, ex, TutorSender.TUTOR, TutorSource.RULES, reply, null);
                 return new ChatResponse(TutorSender.TUTOR, TutorSource.RULES, reply, hintsUsed);
             }
             if (Boolean.TRUE.equals(lastForExercise.getPassed())) {
-                String reply = "Tu ?ltima ejecuci?n pas? todas las pruebas.";
+                String reply = "Tu última ejecución pasó todas las pruebas.";
                 saveMessage(student, ex, TutorSender.TUTOR, TutorSource.RULES, reply, null);
                 return new ChatResponse(TutorSender.TUTOR, TutorSource.RULES, reply, hintsUsed);
             }
         }
 
-        // Capa 2: LLM si est? habilitado; si no, respuesta por reglas
+        // Capa 2: LLM si está habilitado; si no, respuesta por reglas
         if (isLlmEnabled() && !allowLlmCall(studentId)) {
-            String limitMsg = "Llegaste al l?mite de ayuda con IA por ahora (para no gastar la cuota). Intenta en unos segundos o usa una pista / revisa tu ?ltimo error.";
+            String limitMsg = "Llegaste al límite de ayuda con IA por ahora (para no gastar la cuota). Intenta en unos segundos o usa una pista o revisa tu último error.";
             saveMessage(student, ex, TutorSender.TUTOR, TutorSource.RULES, limitMsg, null);
             return new ChatResponse(TutorSender.TUTOR, TutorSource.RULES, limitMsg, hintsUsed);
         }
@@ -233,7 +233,7 @@ public class TutorService {
             return new ChatResponse(TutorSender.TUTOR, TutorSource.LLM, llmReply, hintsUsed);
         }
 
-        String fallback = "Puedo explicarte el error de tu ?ltima ejecuci?n (escribe <i>\"qu? error tengo\"</i>) o darte una <b>pista</b>. ?Cu?l prefieres?";
+        String fallback = "Puedo explicarte el error de tu última ejecución (escribe <i>\"qué error tengo\"</i>) o darte una <b>pista</b>. ¿Cuál prefieres?";
         saveMessage(student, ex, TutorSender.TUTOR, TutorSource.RULES, fallback, null);
         return new ChatResponse(TutorSender.TUTOR, TutorSource.RULES, fallback, hintsUsed);
     }
@@ -246,14 +246,14 @@ public class TutorService {
             userQuestion = userQuestion.substring(0, 600);
         }
         try {
-            String systemPrompt = "Eres un tutor socr?tico de programaci?n en JavaScript para AdaptaCode. "
-                    + "Reglas estrictas: NUNCA entregues la soluci?n completa, NUNCA escribas la funci?n terminada y NUNCA hagas el trabajo por el estudiante. "
-                    + "Tu rol es orientar: explica el concepto, se?ala el error o da una pista peque?a. "
-                    + "Responde en espa?ol en m?ximo 3 frases claras y termina con una pregunta gu?a para que el estudiante piense.";
+            String systemPrompt = "Eres un tutor socrático de programación en JavaScript para AdaptaCode. "
+                    + "Reglas estrictas: NUNCA entregues la solución completa, NUNCA escribas la función terminada y NUNCA hagas el trabajo por el estudiante. "
+                    + "Tu rol es orientar: explica el concepto, señala el error o da una pista pequeña. "
+                    + "Responde en español en máximo 3 frases claras y termina con una pregunta guía para que el estudiante piense.";
             String attemptContext = buildAttemptContext(lastAttempt);
             String userContext = "Ejercicio: " + ex.getTitle() + "\nEnunciado: " + ex.getPrompt()
-                    + "\nC?digo actual del estudiante:\n" + (currentCode != null ? currentCode : "(vac?o)")
-                    + "\n?ltimo resultado de ejecuci?n:\n" + attemptContext
+                    + "\nCódigo actual del estudiante:\n" + (currentCode != null ? currentCode : "(vacío)")
+                    + "\nÚltimo resultado de ejecución:\n" + attemptContext
                     + "\nPregunta del estudiante: " + userQuestion;
 
             Map<String, Object> body = Map.of(
@@ -289,9 +289,9 @@ public class TutorService {
     }
 
     private String buildAttemptContext(Attempt lastAttempt) {
-        if (lastAttempt == null) return "Sin ejecuciones todav?a.";
+        if (lastAttempt == null) return "Sin ejecuciones todavía.";
         StringBuilder sb = new StringBuilder();
-        sb.append("Aprobado: ").append(Boolean.TRUE.equals(lastAttempt.getPassed()) ? "s?" : "no");
+        sb.append("Aprobado: ").append(Boolean.TRUE.equals(lastAttempt.getPassed()) ? "sí" : "no");
         if (lastAttempt.getPassedCases() != null && lastAttempt.getTotalCases() != null) {
             sb.append(" (").append(lastAttempt.getPassedCases()).append("/").append(lastAttempt.getTotalCases()).append(" casos)");
         }
@@ -318,7 +318,7 @@ public class TutorService {
         synchronized (q) {
             while (!q.isEmpty() && now - q.peekFirst() > dayMs) q.pollFirst();
             if (!q.isEmpty() && now - q.peekLast() < 10_000) return false; // enfriamiento 10s
-            if (q.size() >= 20) return false; // m?ximo 20 por d?a por alumno
+            if (q.size() >= 20) return false; // máximo 20 por día por alumno
             q.addLast(now);
             return true;
         }
