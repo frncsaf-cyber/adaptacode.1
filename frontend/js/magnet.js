@@ -1,6 +1,6 @@
 // Cursor magnético: los botones principales se acercan un poco al puntero.
 const SEL = ".btn:not(.ghost):not(.danger):not(:disabled)";
-const MAX = 6;
+const MAX = 12;
 const fino = matchMedia("(hover: hover) and (pointer: fine)");
 const quieto = matchMedia("(prefers-reduced-motion: reduce)");
 let actual = null;

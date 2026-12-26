@@ -2,7 +2,7 @@
 import { api, setToken, hasToken, setUnauthorizedHandler } from "./api.js";
 import { $, esc, toast, loading, errorBox } from "./ui.js";
 import { state, LAST_COURSE_KEY } from "./state.js";
-import "./magnet.js";
+import "./magnet.js?v=2";
 
 const VIEWS = {
   login: () => import("./views/auth.js"),
