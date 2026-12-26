@@ -3,7 +3,7 @@ import { api, ApiError } from "../api.js";
 import { state } from "../state.js";
 import { runCode } from "../runner.js";
 import { refreshUser } from "../main.js";
-import { $, esc, safeHtml, toast, dots } from "../ui.js";
+import { $, esc, safeHtml, toast, dots, playReplySound } from "../ui.js";
 import { mountBear } from "../mascot.js";
 
 const show = (v) => (v === undefined ? "undefined" : JSON.stringify(v));
@@ -101,6 +101,7 @@ export default async function render(root, { id }) {
         ? ` ${res.firstSolve ? `Ganaste <b>${res.xpAwarded} XP</b>.` : "Ya lo habías resuelto antes."}`
         : " ¿Quieres una pista?";
       addMsg((res.passed ? "<b>¡Correcto!</b>" : "") + (res.passed ? "" : res.tutorDiagnosis) + extra);
+      playReplySound();
       refreshUser({ ...state.user, xp: res.totalXp, level: res.level, levelName: res.levelName, currentStreak: res.currentStreak });
       if (res.passed) {
         solved = true; $("#solved-pill", root).innerHTML = `<span class="pill ok">✓ Resuelto</span>`;
@@ -139,7 +140,7 @@ export default async function render(root, { id }) {
   hintBtn.onclick = async () => {
     hintBtn.disabled = true;
     bear.setTalking(true);
-    try { const h = await api.tutorHint(id); hintsUsed = h.hintLevel; hintPill(); addMsg(h.message); }
+    try { const h = await api.tutorHint(id); hintsUsed = h.hintLevel; hintPill(); addMsg(h.message); playReplySound(); }
     catch (e) { toast(e.message, "bad"); }
     finally { hintBtn.disabled = false; bear.setTalking(false); }
   };
@@ -156,13 +157,14 @@ export default async function render(root, { id }) {
   };
   async function ask(text) {
     addMsg(esc(text), true);
-    if (lastDiagnosis && ERROR_INTENT.test(text) && !/pista|ayuda/i.test(text)) { addMsg(lastDiagnosis); return; }
+    if (lastDiagnosis && ERROR_INTENT.test(text) && !/pista|ayuda/i.test(text)) { bear.setTalking(true); addMsg(lastDiagnosis); playReplySound(); setTimeout(() => bear.setTalking(false), 600); return; }
     const wait = addMsg("…");
     bear.setTalking(true);
     try {
       const r = await api.tutorChat(id, text, ta.value);
       wait.innerHTML = safeHtml(r.message);
       hintsUsed = Math.max(hintsUsed, r.hintsUsed ?? 0); hintPill();
+      playReplySound();
     } catch (e) { wait.innerHTML = safeHtml("No pude responder ahora: " + esc(e.message)); }
     finally { bear.setTalking(false); }
     msgs.scrollTop = msgs.scrollHeight;
