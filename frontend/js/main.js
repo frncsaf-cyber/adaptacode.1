@@ -93,14 +93,15 @@ function drawShell() {
     ? `<label class="course-pick" title="Curso activo"><span class="sr">Curso</span><select id="course-sel" aria-label="Curso activo">${state.courses.map((c) => `<option value="${c.id}" ${c.id === state.courseId ? "selected" : ""}>${esc(c.title)}</option>`).join("")}</select></label>`
     : "";
   const firstName = esc((u.fullName || "").split(" ")[0] || "Usuario");
-  app.innerHTML = `<div class="shell">
+  const chipName = isTeacher() ? "Docente" : firstName;
+  app.innerHTML = `<div class="shell${isTeacher() ? " shell-tch" : ""}">
     <header class="topbar">
       <a class="brand" href="#${homePath()}"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>AdaptaCode</a>
       ${links.length ? `<nav class="nav" aria-label="Principal">${links.map(([k, n]) => `<a href="#/${k}" data-nav="${k}">${n}</a>`).join("")}</nav>` : ""}
       <div class="topbar-right">
         ${picker}
         ${isStudent() ? `<a class="topbar-link" href="#/unirse">Unirme a un curso</a>` : ""}
-        <span class="user-chip" title="${esc(u.fullName)}">${firstName}</span>
+        <span class="user-chip" title="${esc(u.fullName)}">${chipName}</span>
         <button class="btn ghost sm" id="btn-logout" type="button">Salir</button>
       </div>
     </header>
