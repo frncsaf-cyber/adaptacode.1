@@ -2,6 +2,7 @@
 import { api, setToken, hasToken, setUnauthorizedHandler } from "./api.js";
 import { $, esc, toast, loading, errorBox } from "./ui.js";
 import { state, LAST_COURSE_KEY } from "./state.js";
+import "./magnet.js";
 
 const VIEWS = {
   login: () => import("./views/auth.js"),
@@ -94,7 +95,7 @@ function drawShell() {
     : "";
   const firstName = esc((u.fullName || "").split(" ")[0] || "Usuario");
   const chipName = isTeacher() ? "Docente" : firstName;
-  app.innerHTML = `<div class="shell${isTeacher() ? " shell-tch" : ""}">
+  app.innerHTML = `<div class="shell${isTeacher() ? " shell-tch" : " shell-tch shell-std"}">
     <header class="topbar">
       <a class="brand" href="#${homePath()}"><span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>AdaptaCode</a>
       ${links.length ? `<nav class="nav" aria-label="Principal">${links.map(([k, n]) => `<a href="#/${k}" data-nav="${k}">${n}</a>`).join("")}</nav>` : ""}

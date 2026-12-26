@@ -1,4 +1,4 @@
-// Docente: lista de cursos, nivel de cada curso, alta de curso nuevo y asignaci?n de alumnos por nivel.
+// Docente: lista de cursos, nivel de cada curso, alta de curso nuevo y asignación de alumnos por nivel.
 import { api, ApiError } from "../api.js";
 import { state } from "../state.js";
 import { refreshCourses, go } from "../main.js";
@@ -8,10 +8,10 @@ import { mountBear } from "../mascot.js";
 const CFG = [
   ["reviewWindow", "Ventana de repaso (intentos)", 5, 1, 20, 1],
   ["reviewMinAttempts", "Mínimo de intentos para repaso", 4, 1, 20, 1],
-  ["reviewThreshold", "Umbral de repaso (0?1)", 0.5, 0, 1, 0.05],
+  ["reviewThreshold", "Umbral de repaso (0–1)", 0.5, 0, 1, 0.05],
   ["levelUpWindow", "Ventana para subir dificultad", 5, 1, 20, 1],
   ["levelUpMinAttempts", "Mínimo de intentos para subir", 3, 1, 20, 1],
-  ["levelUpThreshold", "Umbral para subir (0?1)", 0.85, 0, 1, 0.05],
+  ["levelUpThreshold", "Umbral para subir (0–1)", 0.85, 0, 1, 0.05],
 ];
 
 const LEVELS = [
@@ -34,7 +34,7 @@ export default async function render(root) {
             const hasSuggested = !!p.suggestedCourseId;
             const courseOptions = courses.map((c) => {
               const sel = hasSuggested ? c.id === p.suggestedCourseId : false;
-              const tag = c.level === p.level ? " ? Sugerida" : "";
+              const tag = c.level === p.level ? " · Sugerida" : "";
               return `<option value="${c.id}" ${sel ? "selected" : ""}>${esc(c.title)} (${esc(c.levelLabel)}${tag})</option>`;
             }).join("");
             const note = hasSuggested
@@ -98,10 +98,10 @@ export default async function render(root) {
         </div>
       </div>
     </article>`).join("")}</div>`
-    : `<div class="card empty"><h2>Aún no tienes cursos</h2>Crea tu primer curso para obtener un código que tus estudiantes usar?n para unirse.<div style="margin-top:1rem"><button class="btn" id="new2" type="button">Crear mi primer curso</button></div></div>`}
+    : `<div class="card empty"><h2>Aún no tienes cursos</h2>Crea tu primer curso para obtener un código que tus estudiantes usarán para unirse.<div style="margin-top:1rem"><button class="btn" id="new2" type="button">Crear mi primer curso</button></div></div>`}
 
   <dialog id="dlg" aria-labelledby="dlg-t"><form id="cf" method="dialog" novalidate><h2 id="dlg-t">Nuevo curso</h2>
-    <div class="field"><label for="c-title">Nombre del curso</label><input id="c-title" type="text" maxlength="150" placeholder="Programaci?n I ? Grupo B" required></div>
+    <div class="field"><label for="c-title">Nombre del curso</label><input id="c-title" type="text" maxlength="150" placeholder="Programación I — Grupo B" required></div>
     <div class="field"><label for="c-level">Nivel del curso</label>
       <select id="c-level">
         ${LEVELS.map(([val, lbl]) => `<option value="${val}">${lbl}</option>`).join("")}
@@ -169,7 +169,7 @@ export default async function render(root) {
     const adaptiveConfig = {};
     for (const [k, , , mn, mx] of CFG) {
       const v = Number($(`#cfg-${k}`, root).value);
-      if (!Number.isFinite(v) || v < mn || v > mx) { err.textContent = "Revisa la configuraci?n adaptativa: hay un valor fuera de rango."; return; }
+      if (!Number.isFinite(v) || v < mn || v > mx) { err.textContent = "Revisa la configuración adaptativa: hay un valor fuera de rango."; return; }
       adaptiveConfig[k] = v;
     }
     btn.disabled = true; err.textContent = "";

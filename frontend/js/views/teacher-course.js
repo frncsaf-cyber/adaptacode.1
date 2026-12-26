@@ -92,14 +92,18 @@ export default async function render(root, { id }) {
     $("#refresh", root).onclick = async () => { try { d = await api.dashboard(id); draw(); toast("Datos actualizados"); } catch (e) { toast(e.message, "bad"); } };
     const csvBtn = $("#csv", root);
     if (csvBtn) csvBtn.onclick = async () => {
+      const paso = (clase, texto) => { csvBtn.className = "btn tc-csv " + clase; csvBtn.textContent = texto; };
       csvBtn.disabled = true;
+      paso("cargando", "Exportando…");
       try {
         const blob = await api.downloadCsv(id);
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob); a.download = `adaptacode-curso-${id}.csv`;
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        paso("listo", "Listo");
+        await new Promise((ok) => setTimeout(ok, 1500));
       } catch (e) { toast(e.message, "bad"); }
-      finally { csvBtn.disabled = false; }
+      finally { paso("", "Exportar CSV"); csvBtn.disabled = false; }
     };
     const q = $("#q", root);
     if (q) q.oninput = () => { query = q.value.trim().toLowerCase(); const pos = q.selectionStart; draw(); const n = $("#q", root); n.focus(); n.setSelectionRange(pos, pos); };

@@ -2,7 +2,8 @@
 import { api } from "../api.js";
 import { state } from "../state.js";
 import { refreshUser } from "../main.js";
-import { esc, pct, bar } from "../ui.js";
+import { $, esc, pct, bar } from "../ui.js";
+import { mountBear } from "../mascot.js";
 
 export function recommendationCard(rec) {
   if (!rec || rec.kind === "DONE") {
@@ -13,7 +14,7 @@ export function recommendationCard(rec) {
   const cls = rec.kind === "REVIEW" ? "warn" : "";
   const btn = rec.kind === "REVIEW" ? "Repasar ahora" : "Empezar ejercicio";
   return `<div class="callout ${cls}">
-    <div class="small mute" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">${label}</div>
+    <div class="small mute">${label}</div>
     <b style="font-size:1.15rem;margin:.25rem 0 .2rem">${esc(rec.exerciseTitle)}</b>
     <p class="mute" style="margin-top:.2rem">${esc(rec.reason)}</p>
     <div style="margin-top:.9rem"><a class="btn" href="#/ejercicio/${rec.exerciseId}">${btn}</a></div>
@@ -28,51 +29,26 @@ export default async function render(root) {
   const done = pg.totalExercises ? Math.round((pg.solvedCount / pg.totalExercises) * 100) : 0;
 
   root.innerHTML = `
-  <div class="head">
-    <div>
-      <h1>Hola, ${esc(me.fullName.split(" ")[0])}</h1>
-      <p>${esc(rm.courseTitle)}</p>
-    </div>
+  <div class="head"><div><h1>Hola, ${esc(me.fullName.split(" ")[0])}</h1><p>${esc(rm.courseTitle)}</p></div></div>
+
+  <section class="std-hero" aria-label="Tu siguiente paso">
+    <div id="bear" class="std-bear"></div>
+    ${recommendationCard(rm.recommendation)}
+  </section>
+
+  <div class="std-cifras">
+    <div><span>Nivel</span><b>${me.level}</b><small>${esc(me.levelName)}</small></div>
+    <div><span>Racha</span><b>${me.currentStreak}</b><small>${me.currentStreak === 1 ? "día" : "días"}</small></div>
+    <div><span>Precisión</span><b>${pct(acc)}</b><small>reciente</small></div>
+    <div><span>Avance</span><b>${done}%</b><small>${pg.solvedCount} de ${pg.totalExercises} ejercicios</small></div>
   </div>
 
-  <div class="grid g2" style="margin-bottom:1rem">
-    <div class="card">
-      <h2>Tu siguiente paso</h2>
-      ${recommendationCard(rm.recommendation)}
-    </div>
-
-    <div class="card">
-      <h2>Tu progreso</h2>
-      <div class="grid" style="gap:.9rem">
-        <div>
-          <div style="display:flex;justify-content:space-between;gap:1rem;margin-bottom:.35rem">
-            <span class="mute small">Avance del curso</span>
-            <b class="small">${pg.solvedCount} de ${pg.totalExercises} ejercicios</b>
-          </div>
-          ${bar(done / 100)}
-        </div>
-        <div class="grid g3" style="gap:.75rem">
-          <div class="mini-stat"><div class="k">Nivel</div><div class="v">${me.level}</div><div class="d">${esc(me.levelName)}</div></div>
-          <div class="mini-stat"><div class="k">Racha</div><div class="v">${me.currentStreak}</div><div class="d">${me.currentStreak === 1 ? "día" : "días"}</div></div>
-          <div class="mini-stat"><div class="k">Precisión</div><div class="v">${pct(acc)}</div><div class="d">reciente</div></div>
-        </div>
-        <p class="mute small" style="margin:0">La plataforma elige tu siguiente ejercicio según cómo te vaya.</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>Temas del curso <a class="small" href="#/ruta">Ver ruta completa</a></h2>
-    <div class="list">
-      ${rm.topics.map((t) => `
-        <div class="item ${t.unlocked ? "" : "locked"}">
-          <div style="min-width:0;flex:1">
-            <b>${esc(t.title)}</b>
-            <div class="mute small">${t.solvedCount} de ${t.totalCount} ejercicios resueltos</div>
-          </div>
-          <div style="width:120px">${bar(t.mastery)}</div>
-          <span class="pill ${t.done ? "ok" : t.unlocked ? "" : "gray"}">${t.done ? "Completado" : t.unlocked ? "Disponible" : "Bloqueado"}</span>
-        </div>`).join("")}
-    </div>
-  </div>`;
+  <h2 class="std-h">Tu camino <a class="small" href="#/ruta">Ver ruta completa</a></h2>
+  <ol class="std-camino">
+    ${rm.topics.map((t, i) => `<li class="${t.done ? "done" : t.unlocked ? "open" : "locked"}">
+      <span class="std-nodo" aria-hidden="true">${t.done ? "✓" : i + 1}</span>
+      <div><b>${esc(t.title)}</b><div class="mute small">${t.done ? "Completado" : t.unlocked ? "Disponible" : "Bloqueado"} · ${t.solvedCount} de ${t.totalCount}</div>${bar(t.mastery)}</div>
+    </li>`).join("")}
+  </ol>`;
+  mountBear($("#bear", root), { size: 120 });
 }

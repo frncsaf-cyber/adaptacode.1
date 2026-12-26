@@ -1,4 +1,4 @@
-// Mini mascota: oso programador dibujado en canvas (animaci?n suave).
+// Mini mascota: oso programador dibujado en canvas (animación suave).
 export function mountBear(target, opts = {}) {
   if (!target) return { setTalking() {} };
   const size = opts.size || 132;
@@ -156,7 +156,7 @@ export function mountBear(target, opts = {}) {
     nextBlink--;
     if (nextBlink <= 0) { blink = Math.PI; nextBlink = 90 + Math.random()*120; }
     if (blink > 0) { blink -= 0.25; if (blink < 0) blink = 0; }
-    requestAnimationFrame(draw);
+    if (c.isConnected) requestAnimationFrame(draw);
   }
   draw();
   return { canvas: c, setTalking(v) { talking = !!v; } };

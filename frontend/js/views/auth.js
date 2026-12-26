@@ -1,4 +1,4 @@
-// Pantalla de acceso: inicio de sesi?n y registro (estudiante o docente con c?digo de invitaci?n).
+// Pantalla de acceso: inicio de sesión y registro (estudiante o docente con código de invitación).
 import { api, ApiError } from "../api.js";
 import { startSession, go } from "../main.js";
 import { $, esc, fieldErrors } from "../ui.js";
@@ -35,9 +35,9 @@ export default function render(root, { mode }) {
     <div class="field"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="${reg ? "new-password" : "current-password"}" required minlength="${reg ? 6 : 1}"><span class="fe" data-fe="password"></span>${reg ? `<span class="hint">Mínimo 6 caracteres.</span>` : ""}</div>
     <div class="err" id="aerr" role="alert"></div>
     <button class="btn block" id="submit" type="submit">${reg ? "Crear cuenta" : "Entrar"}</button>
-    <p class="mute small" style="text-align:center;margin-top:1rem">${reg ? "¿Ya tienes cuenta?" : "¿Primera vez?"} <a href="#/${reg ? "login" : "registro"}">${reg ? "Inicia sesi?n" : "Crea una cuenta"}</a></p>
-    ${reg ? "" : `<div class="demo"><b>Cuentas de prueba</b><br>Estudiante: <code>alumno@demo.mx</code> ? Docente: <code>docente@demo.mx</code><br>Contraseña: <code>demo123</code><br>
-      <button type="button" class="linkbtn" data-demo="alumno@demo.mx">Entrar como estudiante</button> ? <button type="button" class="linkbtn" data-demo="docente@demo.mx">Entrar como docente</button></div>`}
+    <p class="mute small" style="text-align:center;margin-top:1rem">${reg ? "¿Ya tienes cuenta?" : "¿Primera vez?"} <a href="#/${reg ? "login" : "registro"}">${reg ? "Inicia sesión" : "Crea una cuenta"}</a></p>
+    ${reg ? "" : `<div class="demo"><b>Cuentas de prueba</b><br>Estudiante: <code>alumno@demo.mx</code> · Docente: <code>docente@demo.mx</code><br>Contraseña: <code>demo123</code><br>
+      <button type="button" class="linkbtn" data-demo="alumno@demo.mx">Entrar como estudiante</button> · <button type="button" class="linkbtn" data-demo="docente@demo.mx">Entrar como docente</button></div>`}
   </form></dialog></div>`;
 
   const dlg = $("#acceso", root);
