@@ -511,3 +511,18 @@ details.adv summary{cursor:pointer;font-weight:600;color:var(--mute)}
 .tc-actions .btn.tc-csv.cargando{animation:llenar 8s cubic-bezier(.1,.7,.2,1) forwards}
 .tc-actions .btn.tc-csv.listo{background-size:100% 100%}
 @keyframes llenar{to{background-size:90% 100%}}
+
+/* ---------- barra de nivel, meta diaria, logros y traza ---------- */
+.lvl-goal-grid{margin-top:1rem;gap:1rem}
+.lvl-row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+.badges-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.65rem;margin-top:.3rem}
+.badge-card{display:flex;align-items:flex-start;gap:.65rem;padding:.7rem .85rem;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+.badge-card.on{border-color:var(--ok);background:var(--ok-soft)}
+.badge-card.off{opacity:.58}
+.badge-mark{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.9rem;flex:none;background:var(--line);color:var(--mute)}
+.badge-card.on .badge-mark{background:var(--ok);color:#fff}
+.trace-box{margin-top:.65rem;border-top:1px dashed var(--line);padding-top:.55rem}
+.trace-box summary{cursor:pointer;font-weight:700;font-size:.88rem;color:var(--ink)}
+.trace-table{width:100%;border-collapse:collapse;margin-top:.45rem;font-size:.82rem}
+.trace-table th,.trace-table td{padding:.35rem .55rem;border-bottom:1px solid var(--line);text-align:left}
+.trace-table tr:last-child td{border-bottom:0}

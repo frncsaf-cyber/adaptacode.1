@@ -3,7 +3,7 @@ import { api, ApiError } from "../api.js";
 import { state } from "../state.js";
 import { runCode } from "../runner.js";
 import { refreshUser } from "../main.js";
-import { $, esc, safeHtml, toast, dots, playReplySound } from "../ui.js";
+import { $, esc, safeHtml, toast, dots, playReplySound, playCorrectSound, playWrongSound } from "../ui.js";
 import { mountBear } from "../mascot.js";
 
 const show = (v) => (v === undefined ? "undefined" : JSON.stringify(v));
@@ -101,7 +101,7 @@ export default async function render(root, { id }) {
         ? ` ${res.firstSolve ? `Ganaste <b>${res.xpAwarded} XP</b>.` : "Ya lo habías resuelto antes."}`
         : " ¿Quieres una pista?";
       addMsg((res.passed ? "<b>¡Correcto!</b>" : "") + (res.passed ? "" : res.tutorDiagnosis) + extra);
-      playReplySound();
+      if (res.passed) playCorrectSound(); else playWrongSound();
       refreshUser({ ...state.user, xp: res.totalXp, level: res.level, levelName: res.levelName, currentStreak: res.currentStreak });
       if (res.passed) {
         solved = true; $("#solved-pill", root).innerHTML = `<span class="pill ok">✓ Resuelto</span>`;

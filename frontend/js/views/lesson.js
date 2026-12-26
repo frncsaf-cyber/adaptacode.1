@@ -2,7 +2,7 @@
 import { api, ApiError } from "../api.js";
 import { state } from "../state.js";
 import { refreshUser, go } from "../main.js";
-import { $, esc, toast } from "../ui.js";
+import { $, esc, toast, playCorrectSound, playWrongSound } from "../ui.js";
 
 function heartsHtml(lives, maxLives) {
   let out = "";
@@ -10,6 +10,40 @@ function heartsHtml(lives, maxLives) {
     out += `<span class="heart ${i < lives ? "on" : "off"}" aria-hidden="true">${i < lives ? "♥" : "♡"}</span>`;
   }
   return `<div class="hearts" role="img" aria-label="${lives} de ${maxLives} vidas">${out}<span class="small tab" style="margin-left:.25rem"><b>${lives}</b></span></div>`;
+}
+
+function buildStepTrace(slug, orderIndex) {
+  if (slug === "while" && orderIndex === 2) {
+    return {
+      headers: ["Vuelta", "i", "i <= 3", "Imprime"],
+      rows: [["1", "1", "true", "1"], ["2", "2", "true", "2"], ["3", "3", "true", "3"], ["4", "4", "false (sale)", "—"]],
+    };
+  }
+  if (slug === "while" && orderIndex === 3) {
+    return {
+      headers: ["Vuelta", "i", "suma (después)", "i++"],
+      rows: [["1", "1", "1", "2"], ["2", "2", "3", "3"], ["3", "3", "6", "4"], ["4", "4", "10", "5"], ["5", "5", "15", "6 (sale)"]],
+    };
+  }
+  if (slug === "for" && orderIndex === 1) {
+    return {
+      headers: ["Vuelta", "i", "i < 4", "Entra"],
+      rows: [["1", "0", "true", "Sí"], ["2", "1", "true", "Sí"], ["3", "2", "true", "Sí"], ["4", "3", "true", "Sí"], ["5", "4", "false", "No (termina)"]],
+    };
+  }
+  if (slug === "for" && orderIndex === 3) {
+    return {
+      headers: ["Vuelta", "i", "r = r * i"],
+      rows: [["inicio", "—", "1"], ["1", "2", "2"], ["2", "3", "6"], ["3", "4", "24"], ["4", "5", "120"]],
+    };
+  }
+  if (slug === "for" && orderIndex === 5) {
+    return {
+      headers: ["Vuelta", "i", "i <= 6", "Imprime"],
+      rows: [["1", "0", "true", "0"], ["2", "2", "true", "2"], ["3", "4", "true", "4"], ["4", "6", "true", "6"], ["5", "8", "false", "—"]],
+    };
+  }
+  return null;
 }
 
 export default async function render(root, { id }) {
@@ -135,12 +169,18 @@ export default async function render(root, { id }) {
           : `<p class="small" style="margin-top:.35rem">Respuesta esperada: <code class="mono">${esc(feedback.correctAnswerDisplay)}</code></p>`)
       : "";
 
+    const trace = feedback ? buildStepTrace(session.lessonSlug, q.orderIndex) : null;
+    const traceHtml = trace
+      ? `<details class="trace-box"><summary>Ver paso a paso</summary><div class="scroll"><table class="trace-table"><thead><tr>${trace.headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${trace.rows.map((r) => `<tr>${r.map((c) => `<td class="mono">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`
+      : "";
+
     const feedbackHtml = feedback
       ? `<div class="lesson-feedback ${feedback.correct ? "ok" : "bad"}" role="status" aria-live="polite">
           <div style="flex:1;min-width:0">
             <b>${feedback.correct ? "¡Correcto!" : "Incorrecto"}</b>
             <p>${esc(feedback.explanation)}</p>
             ${expectedHtml}
+            ${traceHtml}
           </div>
           <button type="button" class="btn ${feedback.correct ? "" : "danger"}" id="continue">
             ${feedback.attemptStatus === "COMPLETED"
@@ -235,6 +275,7 @@ export default async function render(root, { id }) {
           lives = res.livesRemaining;
           correctCount = res.correctCount;
           feedback = res;
+          if (res.correct) playCorrectSound(); else playWrongSound();
           if (res.attemptStatus === "COMPLETED" && state.user) {
             refreshUser({
               ...state.user,

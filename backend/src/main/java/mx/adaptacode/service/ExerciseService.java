@@ -2,6 +2,7 @@ package mx.adaptacode.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import mx.adaptacode.dto.CourseDtos.ExerciseSummaryDto;
 import mx.adaptacode.dto.CourseDtos.RecommendationDto;
 import mx.adaptacode.dto.CourseDtos.TopicRoadmapDto;
 import mx.adaptacode.dto.ExerciseDtos.*;
@@ -28,6 +29,8 @@ public class ExerciseService {
     private final AttemptRepository attemptRepository;
     private final UserRepository userRepository;
     private final CourseRepository courseRepository;
+    private final LessonCompletionRepository lessonCompletionRepository;
+    private final LessonAttemptRepository lessonAttemptRepository;
     private final AdaptiveEngineService adaptiveEngineService;
     private final TutorService tutorService;
     private final ObjectMapper objectMapper;
@@ -39,6 +42,8 @@ public class ExerciseService {
             AttemptRepository attemptRepository,
             UserRepository userRepository,
             CourseRepository courseRepository,
+            LessonCompletionRepository lessonCompletionRepository,
+            LessonAttemptRepository lessonAttemptRepository,
             AdaptiveEngineService adaptiveEngineService,
             TutorService tutorService,
             ObjectMapper objectMapper
@@ -49,6 +54,8 @@ public class ExerciseService {
         this.attemptRepository = attemptRepository;
         this.userRepository = userRepository;
         this.courseRepository = courseRepository;
+        this.lessonCompletionRepository = lessonCompletionRepository;
+        this.lessonAttemptRepository = lessonAttemptRepository;
         this.adaptiveEngineService = adaptiveEngineService;
         this.tutorService = tutorService;
         this.objectMapper = objectMapper;
@@ -223,6 +230,47 @@ public class ExerciseService {
             activity.add(new DailyActivityDto(day.toString(), countsByDay.getOrDefault(day, 0L)));
         }
 
+        List<StudentExerciseProgress> exProgress = progressRepository.findByStudentIdAndExerciseTopicCourseId(studentId, courseId);
+        List<LessonCompletion> lessonCompletions = lessonCompletionRepository.findByStudentId(studentId);
+        List<LessonAttempt> lessonAttempts = lessonAttemptRepository.findByStudentIdOrderByStartedAtDesc(studentId);
+
+        int todayPassedExercises = (int) attempts.stream()
+                .filter(a -> Boolean.TRUE.equals(a.getPassed()))
+                .filter(a -> a.getCreatedAt().atZone(ZoneId.systemDefault()).withZoneSameInstant(userZone).toLocalDate().equals(today))
+                .count();
+        int todayLessons = (int) lessonCompletions.stream()
+                .filter(c -> c.getCompletedAt().atZone(ZoneId.systemDefault()).withZoneSameInstant(userZone).toLocalDate().equals(today))
+                .count();
+        int todayActions = todayPassedExercises + todayLessons;
+
+        int xp = student.getXp() != null ? student.getXp() : 0;
+        int xpInLevel = xp % 150;
+        int xpForNextLevel = 150;
+
+        boolean hasSolvedWithoutHints = exProgress.stream()
+                .anyMatch(p -> Boolean.TRUE.equals(p.getIsSolved()) && (p.getHintsUsed() == null || p.getHintsUsed() == 0));
+        boolean hasBugHunter = exProgress.stream()
+                .anyMatch(p -> Boolean.TRUE.equals(p.getIsSolved()) && p.getAttemptsCount() != null && p.getAttemptsCount() >= 2);
+        boolean hasTopicMaster = roadmap.stream().anyMatch(TopicRoadmapDto::done);
+        int streak = student.getCurrentStreak() != null ? student.getCurrentStreak() : 0;
+
+        List<AchievementDto> achievements = List.of(
+                new AchievementDto("FIRST_STEP", "Primer paso", "Completa tu primera lección o ejercicio.",
+                        solvedCount >= 1 || !lessonCompletions.isEmpty()),
+                new AchievementDto("NO_HINTS", "Sin red", "Resuelve un ejercicio sin usar pistas.",
+                        hasSolvedWithoutHints),
+                new AchievementDto("BUG_HUNTER", "Cazador de bugs", "Corrige un fallo y aprueba el ejercicio.",
+                        hasBugHunter),
+                new AchievementDto("STREAK_3", "Constancia", "Mantén una racha de 3 días seguidos.",
+                        streak >= 3),
+                new AchievementDto("LESSON_HALF", "Medio camino", "Completa al menos 3 lecciones.",
+                        lessonCompletions.size() >= 3),
+                new AchievementDto("TOPIC_MASTER", "Tema dominado", "Completa todos los ejercicios de un tema.",
+                        hasTopicMaster)
+        );
+
+        ReviewSuggestionDto reviewSuggestion = buildReviewSuggestion(lessonAttempts, attempts, roadmap);
+
         return new StudentProgressResponse(
                 attempts.size(),
                 solvedCount,
@@ -230,8 +278,59 @@ public class ExerciseService {
                 rolling,
                 topicMastery,
                 topErrors,
-                activity
+                activity,
+                xpInLevel,
+                xpForNextLevel,
+                todayActions,
+                1,
+                achievements,
+                reviewSuggestion
         );
+    }
+
+    private ReviewSuggestionDto buildReviewSuggestion(
+            List<LessonAttempt> lessonAttempts,
+            List<Attempt> attempts,
+            List<TopicRoadmapDto> roadmap
+    ) {
+        for (LessonAttempt la : lessonAttempts) {
+            if (la.getStatus() == LessonAttemptStatus.FAILED) {
+                return new ReviewSuggestionDto(
+                        "LESSON",
+                        la.getLesson().getId(),
+                        la.getLesson().getTitle(),
+                        "Perdiste tus vidas en esta lección. Repásala para reforzar los conceptos."
+                );
+            }
+            if (la.getStatus() == LessonAttemptStatus.COMPLETED && la.getLivesRemaining() != null && la.getLivesRemaining() < 3) {
+                return new ReviewSuggestionDto(
+                        "LESSON",
+                        la.getLesson().getId(),
+                        la.getLesson().getTitle(),
+                        "Tuviste algunos fallos en esta lección. Un repaso rápido te ayudará a dominarla."
+                );
+            }
+        }
+
+        Set<Long> solvedIds = roadmap.stream()
+                .flatMap(t -> t.exercises().stream())
+                .filter(ExerciseSummaryDto::solved)
+                .map(ExerciseSummaryDto::id)
+                .collect(Collectors.toSet());
+
+        for (int i = attempts.size() - 1; i >= 0; i--) {
+            Attempt a = attempts.get(i);
+            if (!Boolean.TRUE.equals(a.getPassed()) && !solvedIds.contains(a.getExercise().getId())) {
+                String cat = a.getErrorCategory() != null ? " (" + a.getErrorCategory() + ")" : "";
+                return new ReviewSuggestionDto(
+                        "EXERCISE",
+                        a.getExercise().getId(),
+                        a.getExercise().getTitle(),
+                        "Tuviste un fallo reciente aquí" + cat + ". Inténtalo de nuevo con calma."
+                );
+            }
+        }
+        return null;
     }
 
     public Exercise loadAuthorizedExercise(Long studentId, Long exerciseId) {

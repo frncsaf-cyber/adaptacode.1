@@ -98,6 +98,70 @@ export function playReplySound() {
   } catch {}
 }
 
+export function playCorrectSound() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = playCorrectSound._ctx || (playCorrectSound._ctx = new Ctx());
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    const t = ctx.currentTime;
+    const notes = [
+      { freq: 987.77, start: 0, dur: 0.22, gain: 0.14 },
+      { freq: 1318.51, start: 0.11, dur: 0.55, gain: 0.16 },
+    ];
+    for (const n of notes) {
+      const o1 = ctx.createOscillator();
+      const o2 = ctx.createOscillator();
+      const g = ctx.createGain();
+      o1.type = "sine";
+      o2.type = "triangle";
+      o1.frequency.setValueAtTime(n.freq, t + n.start);
+      o2.frequency.setValueAtTime(n.freq * 2, t + n.start);
+      const g2 = ctx.createGain();
+      g2.gain.setValueAtTime(0.18, t + n.start);
+      g.gain.setValueAtTime(0.0001, t + n.start);
+      g.gain.exponentialRampToValueAtTime(n.gain, t + n.start + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + n.start + n.dur);
+      o1.connect(g);
+      o2.connect(g2);
+      g2.connect(g);
+      g.connect(ctx.destination);
+      o1.start(t + n.start);
+      o2.start(t + n.start);
+      o1.stop(t + n.start + n.dur + 0.02);
+      o2.stop(t + n.start + n.dur + 0.02);
+    }
+  } catch {}
+}
+
+export function playWrongSound() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = playWrongSound._ctx || (playWrongSound._ctx = new Ctx());
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    const t = ctx.currentTime;
+    const steps = [
+      { f0: 330, f1: 235, start: 0, dur: 0.16, gain: 0.13 },
+      { f0: 235, f1: 145, start: 0.15, dur: 0.34, gain: 0.15 },
+    ];
+    for (const s of steps) {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(s.f0, t + s.start);
+      o.frequency.exponentialRampToValueAtTime(s.f1, t + s.start + s.dur);
+      g.gain.setValueAtTime(0.0001, t + s.start);
+      g.gain.exponentialRampToValueAtTime(s.gain, t + s.start + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + s.start + s.dur);
+      o.connect(g);
+      g.connect(ctx.destination);
+      o.start(t + s.start);
+      o.stop(t + s.start + s.dur + 0.02);
+    }
+  } catch {}
+}
+
 export function formatDate(iso) {
   try { return new Date(iso).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
   catch (_) { return ""; }

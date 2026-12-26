@@ -45,7 +45,7 @@ export default async function render(root) {
 
         return `<article class="lesson-step ${cls} ${align}" role="listitem">
           <div class="lesson-node-col" aria-hidden="true">
-            <div class="lesson-node ${cls}">${l.completed ? "✓" : l.unlocked ? l.orderIndex : "🔒"}</div>
+            <div class="lesson-node ${cls}">${l.completed ? "✓" : l.orderIndex}</div>
           </div>
           <div class="card lesson-card ${cls}">
             <div class="lesson-card-top">

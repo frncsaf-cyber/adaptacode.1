@@ -10,4 +10,5 @@ import java.util.Optional;
 public interface LessonAttemptRepository extends JpaRepository<LessonAttempt, Long> {
     Optional<LessonAttempt> findByIdAndStudentId(Long id, Long studentId);
     List<LessonAttempt> findByStudentIdAndLessonIdAndStatus(Long studentId, Long lessonId, LessonAttemptStatus status);
+    List<LessonAttempt> findByStudentIdOrderByStartedAtDesc(Long studentId);
 }

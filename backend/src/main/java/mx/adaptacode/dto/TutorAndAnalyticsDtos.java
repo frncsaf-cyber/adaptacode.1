@@ -56,6 +56,20 @@ public final class TutorAndAnalyticsDtos {
             long attempts
     ) {}
 
+    public record AchievementDto(
+            String code,
+            String title,
+            String description,
+            boolean unlocked
+    ) {}
+
+    public record ReviewSuggestionDto(
+            String kind,
+            Long targetId,
+            String title,
+            String reason
+    ) {}
+
     public record StudentProgressResponse(
             long totalAttempts,
             long solvedCount,
@@ -63,7 +77,13 @@ public final class TutorAndAnalyticsDtos {
             List<Double> rollingAccuracy,
             List<TopicMasteryDto> topicMastery,
             List<ErrorFrequencyDto> topErrors,
-            List<DailyActivityDto> last7DaysActivity
+            List<DailyActivityDto> last7DaysActivity,
+            int xpInLevel,
+            int xpForNextLevel,
+            int todayActions,
+            int dailyGoalTarget,
+            List<AchievementDto> achievements,
+            ReviewSuggestionDto reviewSuggestion
     ) {}
 
     public record HardestTopicDto(
