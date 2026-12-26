@@ -17,20 +17,23 @@ export default async function render(root, { id }) {
   let saveTimer = null;
   let dirty = false;
 
-  root.innerHTML = `<div class="head"><div><h1>${esc(ex.title)}</h1>
-    <p>${esc(ex.topicName)} ? dificultad <span title="${ex.difficulty} de 3">${dots(ex.difficulty)}</span> <span id="solved-pill">${solved ? `<span class="pill ok">Resuelto</span>` : ""}</span></p></div>
-    <div class="actions"><a class="btn ghost" href="#/ruta">? Volver a la ruta</a></div></div>
+  root.innerHTML = `<div class="ex-page">
+  <div class="ex-head"><div>
+    <a class="ex-back" href="#/ruta">← Volver a la ruta</a>
+    <h1>${esc(ex.title)}</h1>
+    <div class="ex-meta"><span>${esc(ex.topicName)}</span><span class="sep">·</span><span title="${ex.difficulty} de 3">Dificultad ${dots(ex.difficulty)}</span><span class="sep">·</span><span id="solved-pill">${solved ? `<span class="pill ok">Resuelto</span>` : ""}</span></div>
+  </div></div>
   <div class="ex"><div style="min-width:0">
-    <div class="callout" style="margin-bottom:.8rem">${esc(ex.prompt)}</div>
-    <div class="editor"><div class="bar2"><span>${esc(ex.fnName)}.js</span><span>Ctrl + Enter para ejecutar · Esc y Tab para salir del editor</span></div>
+    <div class="ex-prompt"><span class="ex-label">Enunciado</span><p>${esc(ex.prompt)}</p></div>
+    <div class="editor"><div class="bar2"><span>${esc(ex.fnName)}.js</span><span>Ctrl + Enter para ejecutar</span></div>
       <div class="code"><div class="gutter" id="gutter" aria-hidden="true">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código"></textarea></div></div>
-    <div class="actions" style="margin-top:.8rem"><button class="btn" id="run" type="button">▶ Ejecutar</button><button class="btn ghost" id="hint" type="button">Pedir pista</button><button class="btn ghost" id="reset" type="button">Restablecer</button><span class="mute small" id="savestate" aria-live="polite"></span></div>
-    <div class="console" id="con" aria-live="polite"><span class="t">Aquí aparecerán los resultados de las pruebas.</span></div>
-    <div id="next" style="margin-top:.8rem"></div></div>
-  <aside class="card tutor" aria-label="Tutor"><header><h2 style="margin:0">Tutor</h2><span class="pill" id="hl"></span></header>
+    <div class="ex-actions"><button class="btn ex-run" id="run" type="button">Ejecutar</button><button class="btn ghost" id="hint" type="button">Pedir pista</button><button class="btn ghost" id="reset" type="button">Restablecer</button><span class="mute small" id="savestate" aria-live="polite"></span></div>
+    <div class="ex-console"><div class="ex-console-head"><span>Consola</span></div><div class="console" id="con" aria-live="polite"><span class="t">Ejecuta tu código para ver los resultados de las pruebas.</span></div></div>
+    <div id="next"></div></div>
+  <aside class="card tutor ex-tutor" aria-label="Tutor"><header><div><span class="ex-label ex-tutor-label">Asistente</span><h2>Tutor</h2></div><span class="pill gray" id="hl"></span></header>
     <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
     <div class="quick"><button class="chip" type="button" data-q="Dame una pista">Dame una pista</button><button class="chip" type="button" data-q="¿Qué error tengo?">¿Qué error tengo?</button></div>
-    <form class="say" id="say"><input id="saytx" type="text" placeholder="Escribe tu duda…" autocomplete="off" aria-label="Mensaje para el tutor" maxlength="500"><button class="btn" type="submit">Enviar</button></form></aside></div>`;
+    <form class="say" id="say"><input id="saytx" type="text" placeholder="Escribe tu duda…" autocomplete="off" aria-label="Mensaje para el tutor" maxlength="500"><button class="btn" type="submit">Enviar</button></form></aside></div></div>`;
 
   const ta = $("#code", root), gutter = $("#gutter", root), con = $("#con", root), msgs = $("#msgs", root);
   ta.value = ex.draftCode ?? ex.starterCode ?? "";
@@ -102,17 +105,17 @@ export default async function render(root, { id }) {
         if (res.level > prevLevel) toast(`¡Subiste a nivel ${res.level} · ${res.levelName}!`);
       }
       const rec = res.nextRecommendation;
-      const successGif = `<img src="assets/donexd.gif" alt="Ejercicio correcto" style="width:88px;height:88px;object-fit:contain;border-radius:10px;flex:0 0 auto">`;
+      const successGif = `<img class="ex-gif" src="assets/donexd.gif" alt="Ejercicio correcto">`;
       $("#next", root).innerHTML = res.passed && rec && rec.kind !== "DONE" && rec.exerciseId
-        ? `<div class="callout" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">
+        ? `<div class="ex-result">
              ${successGif}
-             <div style="min-width:220px;flex:1"><b>${rec.kind === "REVIEW" ? "Repaso sugerido" : "Siguiente"}: ${esc(rec.exerciseTitle)}</b><p class="mute" style="margin:.2rem 0 0">${esc(rec.reason || "")}</p><div style="margin-top:.7rem"><a class="btn" href="#/ejercicio/${rec.exerciseId}">Ir al ejercicio</a></div></div>
+             <div class="ex-result-body"><b>${rec.kind === "REVIEW" ? "Repaso sugerido" : "Siguiente"}: ${esc(rec.exerciseTitle)}</b><p class="mute">${esc(rec.reason || "")}</p><div class="ex-result-go"><a class="btn ex-run" href="#/ejercicio/${rec.exerciseId}">Ir al ejercicio</a></div></div>
            </div>`
-        : res.passed ? `<div class="callout" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">${successGif}<div><b>¡Terminaste toda la ruta!</b><p class="mute" style="margin:.2rem 0 0">Buen trabajo.</p></div></div>` : "";
+        : res.passed ? `<div class="ex-result">${successGif}<div class="ex-result-body"><b>¡Terminaste toda la ruta!</b><p class="mute">Buen trabajo.</p></div></div>` : "";
     } catch (e) {
       addMsg(`No pude registrar este intento: ${esc(e.message)}`);
       toast(e.message, "bad");
-    } finally { runBtn.disabled = false; runBtn.textContent = "▶ Ejecutar"; }
+    } finally { runBtn.disabled = false; runBtn.textContent = "Ejecutar"; }
   }
   runBtn.onclick = run;
 

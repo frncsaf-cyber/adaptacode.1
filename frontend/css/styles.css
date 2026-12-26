@@ -294,3 +294,96 @@ details.adv summary{cursor:pointer;font-weight:600;color:var(--mute)}
   .lesson-feedback .btn{width:100%}
   .quiz-nav{gap:.5rem}
 }
+
+/* ---------- vista de ejercicio: sobria y agradable ---------- */
+.ex-page{--ex-r:8px}
+.ex-head{padding-bottom:1rem;margin-bottom:1.2rem;border-bottom:1px solid var(--line)}
+.ex-back{display:inline-flex;align-items:center;gap:.3rem;font-size:.84rem;font-weight:500;color:var(--mute);text-decoration:none}
+.ex-back:hover{color:var(--ink);text-decoration:underline}
+.ex-head h1{margin:.4rem 0 .3rem;font-size:1.55rem;letter-spacing:-.015em}
+.ex-meta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;color:var(--mute);font-size:.88rem}
+.ex-meta .sep{color:var(--line)}
+.ex-prompt{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--ink);border-radius:var(--ex-r);padding:.9rem 1.05rem;margin-bottom:.9rem}
+.ex-label{display:block;font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.ex-prompt p{margin:.25rem 0 0;font-size:.95rem;line-height:1.6}
+.ex-page .editor,.ex-console,.ex-page .tutor{border-radius:var(--ex-r)}
+.ex-page .editor .bar2{font-size:.72rem;letter-spacing:.02em}
+.ex-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}
+.ex-page .ex-run{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:118px;font-weight:600}
+.ex-page .ex-run:hover{filter:none;opacity:.88}
+.ex-console{background:var(--code-bg);margin-top:.8rem;overflow:hidden}
+.ex-console-head{display:flex;align-items:center;padding:.5rem .9rem;border-bottom:1px solid rgba(255,255,255,.09);color:#8ea7b4;font:600 .68rem var(--fb);letter-spacing:.1em;text-transform:uppercase}
+.ex-console .console{margin:0;border-radius:0;background:transparent;min-height:96px;padding:.75rem .9rem;color:#c9dbe4}
+.ex-console .console .t{color:#7f99a6}
+.ex-console .console .p{color:#86d3a6}
+.ex-console .console .f{color:#eea19b}
+.ex-tutor{box-shadow:none}
+.ex-tutor header{padding:.85rem 1rem;align-items:flex-end}
+.ex-tutor header h2{margin:0;font-size:1.05rem}
+.ex-tutor-label{margin-bottom:.1rem}
+.ex-tutor .pill.gray{background:var(--bg);border:1px solid var(--line)}
+.ex-tutor .msgs{padding:.9rem;gap:.55rem}
+.ex-tutor .msg{border-radius:8px;font-size:.88rem;line-height:1.5}
+.ex-tutor .msg.bot{background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:3px}
+.ex-tutor .msg.me{background:var(--ink);color:var(--bg);border-bottom-right-radius:3px}
+.ex-tutor .quick{padding:0 .9rem .6rem}
+.ex-tutor .say{padding:.7rem .9rem;background:var(--bg)}
+.ex-tutor .say input{background:var(--panel)}
+.ex-tutor .say .btn{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ex-result{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-top:.9rem;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--ok);border-radius:var(--ex-r);padding:1rem 1.1rem}
+.ex-gif{width:72px;height:72px;object-fit:contain;border-radius:8px;flex:0 0 auto}
+.ex-result-body{min-width:220px;flex:1}
+.ex-result-body b{display:block;font-family:var(--fd);font-size:1rem}
+.ex-result-body p{margin:.25rem 0 0;font-size:.88rem}
+.ex-result-go{margin-top:.75rem}
+
+/* ---------- acceso: portada dividida ---------- */
+.auth3{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:var(--bg)}
+.auth3-hero{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:2rem;padding:clamp(1.5rem,4vw,3rem);color:#fff;background:linear-gradient(150deg,#0b2236 0%,#14456b 45%,#1f7a54 100%)}
+.auth3-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 80% 70% at 30% 30%,#000 20%,transparent 100%)}
+.auth3-blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none}
+.auth3-blob.b1{width:420px;height:420px;left:-120px;bottom:-140px;background:#1f7a54}
+.auth3-blob.b2{width:340px;height:340px;right:-100px;top:-100px;background:#1e5aa8}
+.auth3-brand{position:relative;z-index:1;display:flex;align-items:center;gap:.5rem}
+.auth3-hero .brand{color:#fff;font-size:1.25rem}
+.auth3-hero .brand-mark{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22)}
+.auth3-badge{font:700 .62rem var(--fm);letter-spacing:.08em;background:rgba(251,191,36,.18);color:#fcd34d;border:1px solid rgba(251,191,36,.4);padding:.12rem .4rem;border-radius:4px}
+.auth3-hero-body{position:relative;z-index:1;margin:auto 0;max-width:34rem}
+.auth3-eyebrow{margin:0 0 .8rem;font:600 .72rem var(--fm);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.auth3-hero h1{font-size:clamp(2rem,4.2vw,3.1rem);line-height:1.04;letter-spacing:-.03em;color:#fff;margin:0}
+.auth3-hero .hl{display:block;color:#7ee2b8}
+.auth3-sub{margin:1rem 0 0;color:rgba(255,255,255,.82);max-width:46ch;line-height:1.6;font-size:.98rem}
+.auth3-feats{list-style:none;margin:1.5rem 0 0;padding:0;display:flex;flex-direction:column;gap:.6rem;font-size:.92rem;color:rgba(255,255,255,.88)}
+.auth3-feats li{display:flex;gap:.6rem;align-items:flex-start}
+.auth3-feats .tick{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(126,226,184,.2);color:#7ee2b8;font-size:.7rem;font-weight:700;flex:0 0 auto;margin-top:1px}
+.auth3-code{position:relative;z-index:1;max-width:340px;background:rgba(6,18,28,.55);border:1px solid rgba(255,255,255,.14);border-radius:10px;overflow:hidden;backdrop-filter:blur(6px)}
+.auth3-code-bar{display:flex;align-items:center;gap:.35rem;padding:.5rem .75rem;border-bottom:1px solid rgba(255,255,255,.1)}
+.auth3-code-bar span{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25)}
+.auth3-code-bar em{margin-left:.5rem;font:400 .72rem var(--fm);font-style:normal;color:rgba(255,255,255,.55)}
+.auth3-code pre{margin:0;padding:.75rem .9rem;font:.82rem/1.65 var(--fm);color:#d8e8f0;overflow-x:auto}
+.auth3-code .k{color:#7ee2b8}.auth3-code .f{color:#8ec5ff}.auth3-code .n{color:#fcd34d}.auth3-code .c{color:rgba(255,255,255,.45)}
+.auth3-panel{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;padding:clamp(1.4rem,3vw,2.5rem);background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--line) 70%,transparent) 1px,transparent 1px);background-size:26px 26px}
+.auth3-switch{width:min(430px,100%);display:flex;justify-content:flex-end;font-size:.88rem;color:var(--mute)}
+.auth3-switch a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1.5px solid var(--accent);padding-bottom:1px}
+.auth3-switch a:hover{color:var(--accent)}
+.auth3-card{width:min(430px,100%);background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:12px;padding:1.7rem 1.6rem 1.4rem;box-shadow:var(--shadow)}
+.auth3-card h2{font-size:1.35rem;margin:0}
+.auth3-card .sub{color:var(--mute);margin:.3rem 0 1.2rem;font-size:.9rem}
+.auth3-card .btn.block{margin-top:.3rem;padding:.72rem 1rem;border-radius:9px}
+.auth3-card input[type=text],.auth3-card input[type=email],.auth3-card input[type=password]{background:var(--bg);padding:.65rem .75rem}
+.auth3-card input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.auth3-card .demo{margin-top:1.2rem;padding-top:.95rem;border-top:1px dashed var(--line);font-size:.8rem;color:var(--mute);line-height:1.75}
+.auth3-card .demo b{color:var(--ink)}
+.auth3-card .demo code{font-family:var(--fm);background:var(--bg);border:1px solid var(--line);padding:0 .3rem;border-radius:4px;color:var(--ink)}
+.auth3-foot{width:min(430px,100%);text-align:center;font-size:.78rem;color:var(--mute);margin:0}
+@media (max-width:900px){
+ .auth3{grid-template-columns:minmax(0,1fr)}
+ .auth3-hero{gap:1.4rem;padding:1.4rem 1.2rem 1.8rem}
+ .auth3-hero-body{margin:0}
+ .auth3-hero h1{font-size:clamp(1.7rem,7vw,2.2rem)}
+ .auth3-sub{margin-top:.7rem;font-size:.9rem}
+ .auth3-feats,.auth3-code{display:none}
+ .auth3-panel{padding:1.4rem 1rem 2rem}
+ .auth3-switch{justify-content:flex-start}
+}
+@media (max-width:520px){.auth3-card{padding:1.3rem 1.15rem 1.1rem}}
