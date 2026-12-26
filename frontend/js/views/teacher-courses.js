@@ -3,6 +3,7 @@ import { api, ApiError } from "../api.js";
 import { state } from "../state.js";
 import { refreshCourses, go } from "../main.js";
 import { $, esc, toast, copyText } from "../ui.js";
+import { mountBear } from "../mascot.js";
 
 const CFG = [
   ["reviewWindow", "Ventana de repaso (intentos)", 5, 1, 20, 1],
@@ -61,7 +62,7 @@ export default async function render(root) {
       </table></div>`
     : `<div class="empty" style="padding:1.2rem 1rem">No hay alumnos pendientes por asignar.</div>`;
 
-  root.innerHTML = `<div class="head"><div><h1>Mis cursos</h1><p>Crea cursos por nivel, comparte su código y asigna alumnos que completaron la prueba.</p></div>
+  root.innerHTML = `<div class="head"><div style="display:flex;align-items:center;gap:.8rem"><div id="bear" class="tutor-bear"></div><div><h1>Mis cursos</h1><p>Crea cursos por nivel, comparte su código y asigna alumnos que completaron la prueba.</p></div></div>
     <div class="actions"><button class="btn" id="new" type="button">+ Nuevo curso</button></div></div>
 
   <section class="card" style="margin-bottom:1.2rem" aria-labelledby="pending-title">
@@ -113,6 +114,7 @@ export default async function render(root) {
     <div class="err" id="cerr" role="alert"></div>
     <div class="actions"><button class="btn ghost" type="button" id="cancel">Cancelar</button><button class="btn" type="submit" id="create">Crear curso</button></div></form></dialog>`;
 
+  const bearEl = $("#bear", root); if (bearEl) mountBear(bearEl, { size: 78 });
   const dlg = $("#dlg", root);
   const open = () => { $("#cerr", root).textContent = ""; dlg.showModal(); $("#c-title", root).focus(); };
   ["#new", "#new2"].forEach((s) => { const b = $(s, root); if (b) b.onclick = open; });

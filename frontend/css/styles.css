@@ -471,3 +471,8 @@ details.adv summary{cursor:pointer;font-weight:600;color:var(--mute)}
   .tc-card{padding:1rem}
   .tc-toolbar input[type=search]{min-width:0;flex-basis:100%}
 }
+
+/* ---------- mascota tutor ---------- */
+.tutor-head{display:flex;align-items:center;gap:.75rem}
+.tutor-bear{flex:0 0 auto;line-height:0}
+.tutor-bear canvas{display:block}

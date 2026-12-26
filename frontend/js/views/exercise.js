@@ -4,6 +4,7 @@ import { state } from "../state.js";
 import { runCode } from "../runner.js";
 import { refreshUser } from "../main.js";
 import { $, esc, safeHtml, toast, dots } from "../ui.js";
+import { mountBear } from "../mascot.js";
 
 const show = (v) => (v === undefined ? "undefined" : JSON.stringify(v));
 const ERROR_INTENT = /error|compila|falla|no funciona|qu[eé] tengo|por qu[eé]|mal\b/i;
@@ -30,12 +31,13 @@ export default async function render(root, { id }) {
     <div class="ex-actions"><button class="btn ex-run" id="run" type="button">Ejecutar</button><button class="btn ghost" id="hint" type="button">Pedir pista</button><button class="btn ghost" id="reset" type="button">Restablecer</button><span class="mute small" id="savestate" aria-live="polite"></span></div>
     <div class="ex-console"><div class="ex-console-head"><span>Consola</span></div><div class="console" id="con" aria-live="polite"><span class="t">Ejecuta tu código para ver los resultados de las pruebas.</span></div></div>
     <div id="next"></div></div>
-  <aside class="card tutor ex-tutor" aria-label="Tutor"><header><div><span class="ex-label ex-tutor-label">Asistente</span><h2>Tutor</h2></div><span class="pill gray" id="hl"></span></header>
+  <aside class="card tutor ex-tutor" aria-label="Tutor"><header><div class="tutor-head"><div id="bear" class="tutor-bear"></div><div><span class="ex-label ex-tutor-label">Asistente</span><h2>Tutor</h2><p class="mute small" style="margin:.15rem 0 0">Te doy pistas, no la respuesta.</p></div></div><span class="pill gray" id="hl"></span></header>
     <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
     <div class="quick"><button class="chip" type="button" data-q="Dame una pista">Dame una pista</button><button class="chip" type="button" data-q="¿Qué error tengo?">¿Qué error tengo?</button></div>
     <form class="say" id="say"><input id="saytx" type="text" placeholder="Escribe tu duda…" autocomplete="off" aria-label="Mensaje para el tutor" maxlength="500"><button class="btn" type="submit">Enviar</button></form></aside></div></div>`;
 
   const ta = $("#code", root), gutter = $("#gutter", root), con = $("#con", root), msgs = $("#msgs", root);
+  const bear = mountBear($("#bear", root), { size: 84 });
   ta.value = ex.draftCode ?? ex.starterCode ?? "";
 
   const fit = () => {
@@ -89,6 +91,7 @@ export default async function render(root, { id }) {
     runBtn.disabled = true; runBtn.textContent = "Ejecutando…";
     const payload = await runCode({ code: ta.value, fnName: ex.fnName, cases });
     renderConsole(payload);
+    bear.setTalking(true);
     try {
       const prevLevel = state.user.level;
       const res = await api.submitAttempt(id, payload);
@@ -115,7 +118,7 @@ export default async function render(root, { id }) {
     } catch (e) {
       addMsg(`No pude registrar este intento: ${esc(e.message)}`);
       toast(e.message, "bad");
-    } finally { runBtn.disabled = false; runBtn.textContent = "Ejecutar"; }
+    } finally { runBtn.disabled = false; runBtn.textContent = "Ejecutar"; bear.setTalking(false); }
   }
   runBtn.onclick = run;
 
@@ -135,9 +138,10 @@ export default async function render(root, { id }) {
   const hintBtn = $("#hint", root);
   hintBtn.onclick = async () => {
     hintBtn.disabled = true;
+    bear.setTalking(true);
     try { const h = await api.tutorHint(id); hintsUsed = h.hintLevel; hintPill(); addMsg(h.message); }
     catch (e) { toast(e.message, "bad"); }
-    finally { hintBtn.disabled = false; }
+    finally { hintBtn.disabled = false; bear.setTalking(false); }
   };
   const resetBtn = $("#reset", root);
   let resetTimer;
@@ -154,11 +158,13 @@ export default async function render(root, { id }) {
     addMsg(esc(text), true);
     if (lastDiagnosis && ERROR_INTENT.test(text) && !/pista|ayuda/i.test(text)) { addMsg(lastDiagnosis); return; }
     const wait = addMsg("…");
+    bear.setTalking(true);
     try {
       const r = await api.tutorChat(id, text, ta.value);
       wait.innerHTML = safeHtml(r.message);
       hintsUsed = Math.max(hintsUsed, r.hintsUsed ?? 0); hintPill();
     } catch (e) { wait.innerHTML = safeHtml("No pude responder ahora: " + esc(e.message)); }
+    finally { bear.setTalking(false); }
     msgs.scrollTop = msgs.scrollHeight;
   }
   $("#say", root).addEventListener("submit", (ev) => {

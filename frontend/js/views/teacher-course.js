@@ -1,6 +1,7 @@
 // Panel docente de un curso: indicadores, seguimiento por estudiante, alertas, mapa de calor y exportación CSV.
 import { api } from "../api.js";
 import { $, esc, pct, bar, STATUS, toast, copyText } from "../ui.js";
+import { mountBear } from "../mascot.js";
 
 const TOPIC_LABEL = { var: "Variables", if: "Condic.", while: "While", for: "For", arr: "Arreglos", fn: "Funciones" };
 
@@ -18,9 +19,12 @@ export default async function render(root, { id }) {
 
     root.innerHTML = `<div class="tc-page">
       <div class="tc-head">
-        <div>
+        <div style="display:flex;align-items:center;gap:.8rem">
+          <div id="bear" class="tutor-bear"></div>
+          <div>
           <h1>${esc(d.courseTitle)}</h1>
           <p>${s.totalStudents} ${s.totalStudents === 1 ? "estudiante inscrito" : "estudiantes inscritos"} · código <code class="mono">${esc(d.joinCode)}</code></p>
+          </div>
         </div>
         <div class="tc-actions">
           <a class="btn ghost" href="#/docente">← Mis cursos</a>
@@ -83,6 +87,7 @@ export default async function render(root, { id }) {
       : `<div class="tc-card tc-empty-state"><h2>Todavía no hay estudiantes</h2><p>Comparte el código <b class="mono">${esc(d.joinCode)}</b> para que se unan desde la opción «Unirse a un curso».</p></div>`}
     </div>`;
 
+    const bearEl = $("#bear", root); if (bearEl) mountBear(bearEl, { size: 72 });
     $("#copy", root).onclick = () => copyText(d.joinCode);
     $("#refresh", root).onclick = async () => { try { d = await api.dashboard(id); draw(); toast("Datos actualizados"); } catch (e) { toast(e.message, "bad"); } };
     const csvBtn = $("#csv", root);
