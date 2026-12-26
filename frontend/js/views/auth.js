@@ -1,7 +1,7 @@
 // Pantalla de acceso: inicio de sesión y registro (estudiante o docente con código de invitación).
 import { api, ApiError } from "../api.js";
 import { startSession, go } from "../main.js";
-import { $, esc, fieldErrors } from "../ui.js";
+import { $, esc, fieldErrors, playClickSound } from "../ui.js";
 
 export default function render(root, { mode }) {
   const reg = mode === "registro";
@@ -12,7 +12,7 @@ export default function render(root, { mode }) {
     <section class="lp-hero">
       <h1>Aprende a programar a tu nivel</h1>
       <p>Lecciones cortas y ejercicios que se ajustan a lo que ya sabes.</p>
-      <a class="btn lg" href="#/registro">Comenzar</a>
+      <a class="btn lg" href="#/registro" data-sound>Comenzar</a>
       <button type="button" class="linkbtn" data-abrir>Ya tengo cuenta</button>
     </section>
     <ul class="lp-temas"><li>Variables</li><li>Condicionales</li><li>Ciclos while</li><li>Ciclos for</li><li>Arreglos</li><li>Funciones</li></ul>
@@ -41,9 +41,10 @@ export default function render(root, { mode }) {
   </form></dialog></div>`;
 
   const dlg = $("#acceso", root);
+  root.querySelectorAll("[data-sound]").forEach((el) => el.addEventListener("click", () => playClickSound()));
   const focusField = () => $(reg ? "#fullName" : "#email", root)?.focus();
   const openDialog = () => { dlg.showModal(); focusField(); };
-  root.querySelectorAll("[data-abrir]").forEach((b) => (b.onclick = () => { if (reg) go("/login"); else openDialog(); }));
+  root.querySelectorAll("[data-abrir]").forEach((b) => (b.onclick = () => { playClickSound(); if (reg) go("/login"); else openDialog(); }));
   root.querySelector("[data-cerrar]").onclick = () => { if (reg) go("/login"); else dlg.close(); };
   root.querySelectorAll("[data-ir]").forEach((b) => (b.onclick = () => $("#" + b.dataset.ir, root).scrollIntoView({ behavior: "smooth" })));
   const retos = [

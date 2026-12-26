@@ -54,6 +54,28 @@ export async function copyText(text) {
 /** Convierte los errores de validación del backend en un mapa campo → mensaje. */
 export function fieldErrors(err) { return (err && err.details) || {}; }
 
+export function playClickSound() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = playClickSound._ctx || (playClickSound._ctx = new Ctx());
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(1200, t);
+    o.frequency.exponentialRampToValueAtTime(220, t + 0.035);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.08, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.start(t);
+    o.stop(t + 0.07);
+  } catch {}
+}
+
 export function playReplySound() {
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;

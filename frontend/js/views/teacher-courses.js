@@ -2,7 +2,7 @@
 import { api, ApiError } from "../api.js";
 import { state } from "../state.js";
 import { refreshCourses, go } from "../main.js";
-import { $, esc, toast, copyText } from "../ui.js";
+import { $, esc, toast, copyText, playClickSound } from "../ui.js";
 import { mountBear } from "../mascot.js";
 
 const CFG = [
@@ -94,7 +94,7 @@ export default async function render(root) {
           </select>
         </div>
         <div class="actions" style="margin-top:.9rem">
-          <a class="btn" href="#/docente/curso/${c.id}">Ver panel del grupo</a>
+          <a class="btn" data-sound="panel" href="#/docente/curso/${c.id}">Ver panel del grupo</a>
         </div>
       </div>
     </article>`).join("")}</div>`
@@ -115,6 +115,7 @@ export default async function render(root) {
     <div class="actions"><button class="btn ghost" type="button" id="cancel">Cancelar</button><button class="btn" type="submit" id="create">Crear curso</button></div></form></dialog>`;
 
   const bearEl = $("#bear", root); if (bearEl) mountBear(bearEl, { size: 78 });
+  root.querySelectorAll('[data-sound="panel"]').forEach((el) => el.addEventListener("click", () => playClickSound()));
   const dlg = $("#dlg", root);
   const open = () => { $("#cerr", root).textContent = ""; dlg.showModal(); $("#c-title", root).focus(); };
   ["#new", "#new2"].forEach((s) => { const b = $(s, root); if (b) b.onclick = open; });

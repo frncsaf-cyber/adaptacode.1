@@ -2,7 +2,7 @@
 import { api } from "../api.js";
 import { state } from "../state.js";
 import { refreshUser } from "../main.js";
-import { $, esc, pct, bar } from "../ui.js";
+import { $, esc, pct, bar, playClickSound } from "../ui.js";
 import { mountBear } from "../mascot.js";
 
 export function recommendationCard(rec) {
@@ -17,7 +17,7 @@ export function recommendationCard(rec) {
     <div class="small mute">${label}</div>
     <b style="font-size:1.15rem;margin:.25rem 0 .2rem">${esc(rec.exerciseTitle)}</b>
     <p class="mute" style="margin-top:.2rem">${esc(rec.reason)}</p>
-    <div style="margin-top:.9rem"><a class="btn" href="#/ejercicio/${rec.exerciseId}">${btn}</a></div>
+    <div style="margin-top:.9rem"><a class="btn" id="rec-cta" href="#/ejercicio/${rec.exerciseId}">${btn}</a></div>
   </div>`;
 }
 

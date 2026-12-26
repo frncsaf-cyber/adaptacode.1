@@ -1,7 +1,7 @@
 // Ruta de aprendizaje: temas en orden y siguiente ejercicio recomendado.
 import { api } from "../api.js";
 import { state } from "../state.js";
-import { esc, pct } from "../ui.js";
+import { esc, pct, playClickSound } from "../ui.js";
 
 export default async function render(root) {
   const rm = await api.roadmap(state.courseId);
@@ -14,7 +14,7 @@ export default async function render(root) {
         <div class="small mute" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">${rec.kind === "REVIEW" ? "Repaso sugerido" : "Siguiente ejercicio"}</div>
         <b style="font-size:1.1rem;display:block;margin:.25rem 0 .2rem">${esc(rec.exerciseTitle)}</b>
         <p class="mute" style="margin:0">${esc(rec.reason)}</p>
-        <div style="margin-top:.8rem"><a class="btn" href="#/ejercicio/${rec.exerciseId}">${rec.kind === "REVIEW" ? "Repasar ahora" : "Continuar"}</a></div>
+        <div style="margin-top:.8rem"><a class="btn" id="rec-cta" href="#/ejercicio/${rec.exerciseId}">${rec.kind === "REVIEW" ? "Repasar ahora" : "Continuar"}</a></div>
       </div>`;
 
   const nodes = rm.topics.map((t, i) => {
@@ -72,4 +72,5 @@ export default async function render(root) {
       </div>
     </details>
   </div>`;
+  const cta = root.querySelector("#rec-cta"); if (cta) cta.addEventListener("click", () => playClickSound());
 }

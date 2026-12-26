@@ -1,6 +1,6 @@
 // Camino de lecciones estilo Duolingo: 6 temas en orden, desbloqueados secuencialmente.
 import { api } from "../api.js";
-import { esc } from "../ui.js";
+import { esc, playClickSound } from "../ui.js";
 
 export default async function render(root) {
   const lessons = await api.lessons();
@@ -40,7 +40,7 @@ export default async function render(root) {
             ? `<span class="pill">+${l.xpReward} XP</span>`
             : `<span class="pill gray">Bloqueada</span>`;
         const action = l.unlocked
-          ? `<a class="btn ${l.completed ? "ghost" : ""} sm" href="#/leccion/${l.id}">${l.completed ? "Repasar" : "Empezar"}</a>`
+          ? `<a class="btn ${l.completed ? "ghost" : ""} sm" ${!l.completed ? 'data-sound="1"' : ""} href="#/leccion/${l.id}">${l.completed ? "Repasar" : "Empezar"}</a>`
           : `<span class="small mute">Completa la lección anterior</span>`;
 
         return `<article class="lesson-step ${cls} ${align}" role="listitem">
@@ -64,4 +64,5 @@ export default async function render(root) {
         </article>`;
       }).join("")}
     </div>`;
+  root.querySelectorAll('[data-sound="1"]').forEach((el) => el.addEventListener('click', () => playClickSound()));
 }
