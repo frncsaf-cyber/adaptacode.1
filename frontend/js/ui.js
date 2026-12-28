@@ -47,8 +47,35 @@ export const loading = () => `<div class="loading" aria-label="Cargando"><div cl
 export const errorBox = (msg) => `<div class="callout bad" role="alert"><b>No se pudo cargar esta pantalla</b>${esc(msg)}</div>`;
 
 export async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); toast("Copiado al portapapeles"); }
-  catch (_) { toast("No se pudo copiar. Selecciónalo y cópialo a mano.", "bad"); }
+  const legacyCopy = () => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch (_) { return false; }
+  };
+  let copied = false;
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      copied = await Promise.race([
+        navigator.clipboard.writeText(text).then(() => true),
+        new Promise((resolve) => setTimeout(() => resolve(false), 800)),
+      ]);
+    } catch (_) { copied = false; }
+  }
+  if (!copied) copied = legacyCopy();
+  if (copied) toast("Copiado al portapapeles");
+  else toast("No se pudo copiar. Cópialo manualmente: " + text, "bad");
 }
 
 /** Convierte los errores de validación del backend en un mapa campo → mensaje. */
