@@ -259,7 +259,7 @@ public class TutorService {
             Map<String, Object> body = Map.of(
                     "model", llm.model(),
                     "temperature", 0.4,
-                    "max_tokens", 220,
+                    "max_tokens", 1024,
                     "messages", List.of(
                             Map.of("role", "system", "content", systemPrompt),
                             Map.of("role", "user", "content", userContext)
