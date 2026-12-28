@@ -10,4 +10,5 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
     Optional<Course> findBySlug(String slug);
     Optional<Course> findByJoinCodeIgnoreCase(String joinCode);
     List<Course> findByTeacherIdAndIsActiveTrueOrderByCreatedAtDesc(Long teacherId);
+    boolean existsByIdAndTeacherId(Long id, Long teacherId);
 }

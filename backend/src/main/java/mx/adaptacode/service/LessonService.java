@@ -28,6 +28,7 @@ public class LessonService {
     private final UserRepository userRepository;
     private final AdaptiveEngineService adaptiveEngineService;
     private final ObjectMapper objectMapper;
+    private final EnrollmentRepository enrollmentRepository;
 
     public LessonService(
             LessonRepository lessonRepository,
@@ -36,7 +37,8 @@ public class LessonService {
             LessonCompletionRepository completionRepository,
             UserRepository userRepository,
             AdaptiveEngineService adaptiveEngineService,
-            ObjectMapper objectMapper
+            ObjectMapper objectMapper,
+            EnrollmentRepository enrollmentRepository
     ) {
         this.lessonRepository = lessonRepository;
         this.questionRepository = questionRepository;
@@ -45,11 +47,18 @@ public class LessonService {
         this.userRepository = userRepository;
         this.adaptiveEngineService = adaptiveEngineService;
         this.objectMapper = objectMapper;
+        this.enrollmentRepository = enrollmentRepository;
     }
 
     @Transactional(readOnly = true)
     public List<LessonSummaryDto> listLessons(Long studentId) {
-        List<Lesson> lessons = lessonRepository.findByIsActiveTrueOrderByOrderIndexAsc();
+        List<Lesson> lessons = new ArrayList<>(lessonRepository.findByCourseIdIsNullAndIsActiveTrueOrderByOrderIndexAsc());
+        List<Long> courseIds = enrollmentRepository.findByStudentIdAndStatus(studentId, EnrollmentStatus.ACTIVE).stream()
+                .map(e -> e.getCourse().getId())
+                .toList();
+        if (!courseIds.isEmpty()) {
+            lessons.addAll(lessonRepository.findByCourseIdInAndIsActiveTrueOrderByOrderIndexAsc(courseIds));
+        }
         Map<Long, LessonCompletion> completionsByLesson = completionRepository.findByStudentId(studentId).stream()
                 .collect(Collectors.toMap(c -> c.getLesson().getId(), c -> c, (a, b) -> a));
 
@@ -58,7 +67,9 @@ public class LessonService {
         for (Lesson lesson : lessons) {
             LessonCompletion completion = completionsByLesson.get(lesson.getId());
             boolean completed = completion != null;
-            boolean unlocked = prevCompleted;
+            // Las del docente no dependen de la secuencia base.
+            boolean custom = lesson.getCourseId() != null;
+            boolean unlocked = custom || prevCompleted;
             int questionCount = questionRepository.findByLessonIdOrderByOrderIndexAsc(lesson.getId()).size();
             result.add(new LessonSummaryDto(
                     lesson.getId(),
@@ -71,9 +82,10 @@ public class LessonService {
                     unlocked,
                     completed,
                     completed ? completion.getXpAwarded() : 0,
-                    completed ? completion.getCompletedAt() : null
+                    completed ? completion.getCompletedAt() : null,
+                    lesson.getCourseId()
             ));
-            prevCompleted = completed;
+            if (!custom) prevCompleted = completed;
         }
         return result;
     }
@@ -222,7 +234,14 @@ public class LessonService {
     }
 
     private void ensureUnlocked(Long studentId, Lesson target) {
-        List<Lesson> all = lessonRepository.findByIsActiveTrueOrderByOrderIndexAsc();
+        if (target.getCourseId() != null) {
+            if (!enrollmentRepository.existsByCourseIdAndStudentIdAndStatus(
+                    target.getCourseId(), studentId, EnrollmentStatus.ACTIVE)) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Esta lección es de otro curso.");
+            }
+            return;
+        }
+        List<Lesson> all = lessonRepository.findByCourseIdIsNullAndIsActiveTrueOrderByOrderIndexAsc();
         Set<Long> completedIds = completionRepository.findByStudentId(studentId).stream()
                 .map(c -> c.getLesson().getId())
                 .collect(Collectors.toSet());

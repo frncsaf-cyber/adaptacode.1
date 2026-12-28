@@ -22,7 +22,8 @@ public final class LessonDtos {
             boolean unlocked,
             boolean completed,
             int xpEarned,
-            LocalDateTime completedAt
+            LocalDateTime completedAt,
+            Long courseId
     ) {}
 
     public record LessonQuestionDto(

@@ -8,7 +8,7 @@ const VIEWS = {
   login: () => import("./views/auth.js"),
   registro: () => import("./views/auth.js"),
   inicio: () => import("./views/home.js"),
-  lecciones: () => import("./views/lessons.js"),
+  lecciones: () => import("./views/lessons.js?v=2"),
   leccion: () => import("./views/lesson.js"),
   ruta: () => import("./views/roadmap.js"),
   ejercicio: () => import("./views/exercise.js"),
@@ -17,7 +17,7 @@ const VIEWS = {
   "prueba-nivel": () => import("./views/placement.js"),
   espera: () => import("./views/waiting.js"),
   docente: () => import("./views/teacher-courses.js"),
-  curso: () => import("./views/teacher-course.js"),
+  curso: () => import("./views/teacher-course.js?v=2"),
 };
 const PUBLIC = new Set(["login", "registro"]);
 const STUDENT_ONLY = new Set(["inicio", "lecciones", "leccion", "ruta", "ejercicio", "progreso", "unirse", "prueba-nivel", "espera"]);

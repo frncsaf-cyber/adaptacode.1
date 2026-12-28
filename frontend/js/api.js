@@ -52,6 +52,7 @@ const get = (p) => request("GET", p);
 const post = (p, b) => request("POST", p, b === undefined ? {} : b);
 const put = (p, b) => request("PUT", p, b);
 const patch = (p, b) => request("PATCH", p, b);
+const del = (p) => request("DELETE", p);
 
 export const api = {
   login: (email, password) => post("/auth/login", { email, password }),
@@ -78,6 +79,10 @@ export const api = {
   lessons: () => get("/lessons"),
   startLesson: (lessonId) => post(`/lessons/${lessonId}/start`),
   answerLesson: (lessonId, attemptId, payload) => post(`/lessons/${lessonId}/attempts/${attemptId}/answer`, payload),
+  teacherLessons: (courseId) => get(`/teacher/courses/${courseId}/lessons`),
+  generateLesson: (courseId, material) => post(`/teacher/courses/${courseId}/lessons/generate`, { material }),
+  publishLesson: (courseId, data) => post(`/teacher/courses/${courseId}/lessons`, data),
+  removeLesson: (courseId, lessonId) => del(`/teacher/courses/${courseId}/lessons/${lessonId}`),
   async downloadCsv(courseId) {
     const res = await request("GET", `/teacher/courses/${courseId}/export`, undefined, true);
     return res.blob();

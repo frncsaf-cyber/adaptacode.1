@@ -24,9 +24,10 @@ class LessonServiceTest {
     private final LessonCompletionRepository completionRepo = mock(LessonCompletionRepository.class);
     private final UserRepository userRepo = mock(UserRepository.class);
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final EnrollmentRepository enrollmentRepo = mock(EnrollmentRepository.class);
     private final AdaptiveEngineService adaptiveEngine = new AdaptiveEngineService(null, null, null, null, objectMapper);
     private final LessonService service = new LessonService(
-            lessonRepo, questionRepo, attemptRepo, completionRepo, userRepo, adaptiveEngine, objectMapper
+            lessonRepo, questionRepo, attemptRepo, completionRepo, userRepo, adaptiveEngine, objectMapper, enrollmentRepo
     );
 
     @Test
@@ -80,7 +81,7 @@ class LessonServiceTest {
         Lesson l2 = makeLesson(2L, "if", 2, 30);
 
         when(lessonRepo.findById(2L)).thenReturn(Optional.of(l2));
-        when(lessonRepo.findByIsActiveTrueOrderByOrderIndexAsc()).thenReturn(List.of(l1, l2));
+        when(lessonRepo.findByCourseIdIsNullAndIsActiveTrueOrderByOrderIndexAsc()).thenReturn(List.of(l1, l2));
         when(completionRepo.findByStudentId(10L)).thenReturn(List.of());
 
         ApiException ex = assertThrows(ApiException.class, () -> service.startLesson(10L, 2L));

@@ -2,12 +2,14 @@
 import { api } from "../api.js";
 import { $, esc, pct, bar, STATUS, toast, copyText } from "../ui.js";
 import { mountBear } from "../mascot.js";
+import { lessonsPanel } from "./teacher-lessons.js";
 
 const TOPIC_LABEL = { var: "Variables", if: "Condic.", while: "While", for: "For", arr: "Arreglos", fn: "Funciones" };
 
 export default async function render(root, { id }) {
   let filter = "ALL", query = "", tab = "students";
   let d = await api.dashboard(id);
+  const lessons = lessonsPanel(id); // se conserva entre redibujados para no perder el borrador
 
   function draw() {
     const s = d.summary;
@@ -87,6 +89,7 @@ export default async function render(root, { id }) {
       : `<div class="tc-card tc-empty-state"><h2>Todavía no hay estudiantes</h2><p>Comparte el código <b class="mono">${esc(d.joinCode)}</b> para que se unan desde la opción «Unirse a un curso».</p></div>`}
     </div>`;
 
+    $(".tc-page", root).appendChild(lessons);
     const bearEl = $("#bear", root); if (bearEl) mountBear(bearEl, { size: 72 });
     $("#copy", root).onclick = () => copyText(d.joinCode);
     $("#refresh", root).onclick = async () => { try { d = await api.dashboard(id); draw(); toast("Datos actualizados"); } catch (e) { toast(e.message, "bad"); } };

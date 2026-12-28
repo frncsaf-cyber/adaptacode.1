@@ -562,3 +562,23 @@ details.adv summary{cursor:pointer;font-weight:600;color:var(--mute)}
 .rep-punto{z-index:1}
 @media (max-width:1100px){.shell-std .topbar{display:flex;flex-wrap:wrap;height:auto}.shell-std .topbar .nav{order:3;flex:0 0 100%;width:100%;margin:0}.shell-std .topbar .topbar-right{order:2;margin-left:auto;width:auto;flex:0 1 auto}}
 @media (max-width:640px){.shell-std .topbar .topbar-right{flex:1 1 100%;margin:0;flex-wrap:wrap}}
+
+/* Lecciones del docente */
+.tl{margin-top:2rem;max-width:760px}
+.tl h2{font-size:1.15rem;margin:0 0 .85rem}
+.tl-card{display:flex;flex-direction:column;gap:.55rem;padding:1.1rem 1.2rem;margin-bottom:1rem}
+.tl label,.tl legend{font-size:.85rem;font-weight:700}
+.tl textarea{resize:vertical;background:#fff}
+.tl textarea.mono{font:.88rem/1.6 var(--fm)}
+.tl input[type=text]{background:#fff}
+.tl fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:.4rem}
+.tl-row{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap}
+.tl-item{border-top:1px solid var(--line);padding-top:.55rem}
+.tl-q{display:flex;flex-direction:column;gap:.4rem;border-top:2px solid var(--line);padding-top:.9rem;margin-top:.4rem}
+.tl-q-top{display:flex;align-items:center;gap:.7rem}
+.tl-q-top .btn{margin-left:auto}
+.tl-opt{display:flex;align-items:center;gap:.6rem}
+.tl-opt input[type=radio]{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.teacher-lessons{max-width:760px;margin:0 auto 1.2rem}
+.teacher-lessons h2{margin-bottom:.5rem}
+.teacher-lessons .item{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;margin-top:.5rem}

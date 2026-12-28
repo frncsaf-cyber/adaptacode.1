@@ -294,6 +294,7 @@ public class ExerciseService {
             List<TopicRoadmapDto> roadmap
     ) {
         for (LessonAttempt la : lessonAttempts) {
+            if (!Boolean.TRUE.equals(la.getLesson().getIsActive())) continue;
             if (la.getStatus() == LessonAttemptStatus.FAILED) {
                 return new ReviewSuggestionDto(
                         "LESSON",

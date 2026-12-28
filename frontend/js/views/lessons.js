@@ -1,9 +1,12 @@
 // Camino de lecciones estilo Duolingo: 6 temas en orden, desbloqueados secuencialmente.
 import { api } from "../api.js";
 import { esc, playClickSound } from "../ui.js";
+import { state } from "../state.js";
 
 export default async function render(root) {
-  const lessons = await api.lessons();
+  const all = await api.lessons();
+  const lessons = all.filter((l) => !l.courseId);
+  const mine = all.filter((l) => l.courseId === state.courseId);
   const completedCount = lessons.filter((l) => l.completed).length;
   const totalXpEarned = lessons.reduce((acc, l) => acc + (l.xpEarned || 0), 0);
   const progressPct = lessons.length ? Math.round((completedCount / lessons.length) * 100) : 0;
@@ -29,6 +32,14 @@ export default async function render(root) {
         <i style="width:${progressPct}%"></i>
       </div>
     </div>
+
+    ${mine.length ? `<section class="card teacher-lessons">
+      <h2>De tu docente</h2>
+      ${mine.map((l) => `<div class="item">
+        <div><b>${esc(l.title)}</b><div class="mute small">${l.questionCount} preguntas · 3 vidas · ${l.completed ? `completada, +${l.xpEarned} XP` : `+${l.xpReward} XP`}</div></div>
+        <a class="btn ${l.completed ? "ghost" : ""} sm" ${!l.completed ? 'data-sound="1"' : ""} href="#/leccion/${l.id}">${l.completed ? "Repasar" : "Empezar"}</a>
+      </div>`).join("")}
+    </section>` : ""}
 
     <div class="lesson-path" role="list">
       ${lessons.map((l, i) => {
