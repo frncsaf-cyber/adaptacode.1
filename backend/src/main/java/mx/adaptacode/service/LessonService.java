@@ -141,7 +141,8 @@ public class LessonService {
                 attempt.getLivesRemaining(),
                 MAX_LIVES,
                 attempt.getCurrentIndex(),
-                qDtos
+                qDtos,
+                lesson.getVideoUrl()
         );
     }
 

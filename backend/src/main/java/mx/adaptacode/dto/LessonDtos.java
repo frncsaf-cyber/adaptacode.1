@@ -45,7 +45,8 @@ public final class LessonDtos {
             int livesRemaining,
             int maxLives,
             int currentIndex,
-            List<LessonQuestionDto> questions
+            List<LessonQuestionDto> questions,
+            String videoUrl
     ) {}
 
     public record LessonAnswerRequest(

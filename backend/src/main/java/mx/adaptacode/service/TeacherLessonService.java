@@ -17,6 +17,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.*;
+import java.util.regex.Pattern;
 
 /** Lecciones del docente: la IA propone, el docente revisa y publica. */
 @Service
@@ -60,7 +61,7 @@ public class TeacherLessonService {
         requireOwner(teacherId, courseId);
         return lessonRepository.findByCourseIdAndIsActiveTrueOrderByOrderIndexAsc(courseId).stream()
                 .map(l -> new TeacherLessonDto(l.getId(), l.getTitle(),
-                        questionRepository.findByLessonIdOrderByOrderIndexAsc(l.getId()).size()))
+                        questionRepository.findByLessonIdOrderByOrderIndexAsc(l.getId()).size(), l.getVideoUrl()))
                 .toList();
     }
 
@@ -133,6 +134,7 @@ public class TeacherLessonService {
             }
         }
         Lesson lesson = new Lesson();
+        lesson.setVideoUrl(cleanVideo(req.videoUrl()));
         lesson.setCourseId(courseId);
         lesson.setSlug("doc-" + UUID.randomUUID().toString().substring(0, 18));
         lesson.setTitle(req.title().trim());
@@ -162,7 +164,30 @@ public class TeacherLessonService {
             }
             questionRepository.save(q);
         }
-        return new TeacherLessonDto(lesson.getId(), lesson.getTitle(), req.questions().size());
+        return new TeacherLessonDto(lesson.getId(), lesson.getTitle(), req.questions().size(), lesson.getVideoUrl());
+    }
+
+    @Transactional
+    public void setVideo(Long teacherId, Long courseId, Long lessonId, String videoUrl) {
+        requireOwner(teacherId, courseId);
+        Lesson lesson = lessonRepository.findById(lessonId)
+                .filter(l -> courseId.equals(l.getCourseId()))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "LESSON_NOT_FOUND", "Lección no encontrada."));
+        lesson.setVideoUrl(cleanVideo(videoUrl));
+        lessonRepository.save(lesson);
+    }
+
+    private static final Pattern YOUTUBE = Pattern.compile(
+            "^https://(?:www\\.|m\\.)?(?:youtube\\.com/(?:watch\\?(?:.*&)?v=|shorts/)|youtu\\.be/)[A-Za-z0-9_-]{11}(?:[?&#].*)?$");
+
+    /** Vacío = sin video. Solo se aceptan enlaces de YouTube. */
+    static String cleanVideo(String url) {
+        if (url == null || url.isBlank()) return null;
+        String clean = url.trim();
+        if (!YOUTUBE.matcher(clean).matches()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_VIDEO", "Pega un enlace de YouTube válido.");
+        }
+        return clean;
     }
 
     /** Oculta la lección sin borrar el historial de los alumnos. */

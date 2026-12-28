@@ -33,6 +33,9 @@ public class Lesson {
     @Column(name = "course_id")
     private Long courseId;
 
+    @Column(name = "video_url", length = 255)
+    private String videoUrl;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -42,6 +45,8 @@ public class Lesson {
     }
 
     public Long getId() { return id; }
+    public String getVideoUrl() { return videoUrl; }
+    public void setVideoUrl(String videoUrl) { this.videoUrl = videoUrl; }
     public Long getCourseId() { return courseId; }
     public void setCourseId(Long courseId) { this.courseId = courseId; }
     public void setId(Long id) { this.id = id; }

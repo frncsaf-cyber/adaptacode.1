@@ -21,4 +21,13 @@ class TeacherLessonServiceTest {
         assertEquals(2, TeacherLessonService.parseQuestions(new ObjectMapper(), reply).size());
         assertTrue(TeacherLessonService.parseQuestions(new ObjectMapper(), "sin json").isEmpty());
     }
+
+    @Test
+    void acceptsOnlyYoutubeLinks() {
+        assertNull(TeacherLessonService.cleanVideo("  "));
+        assertEquals("https://youtu.be/aqz-KE-bpKQ", TeacherLessonService.cleanVideo(" https://youtu.be/aqz-KE-bpKQ "));
+        assertNotNull(TeacherLessonService.cleanVideo("https://www.youtube.com/watch?v=aqz-KE-bpKQ&t=5s"));
+        assertThrows(mx.adaptacode.exception.ApiException.class,
+                () -> TeacherLessonService.cleanVideo("https://ejemplo.com/watch?v=aqz-KE-bpKQ"));
+    }
 }

@@ -82,6 +82,7 @@ export const api = {
   teacherLessons: (courseId) => get(`/teacher/courses/${courseId}/lessons`),
   generateLesson: (courseId, material) => post(`/teacher/courses/${courseId}/lessons/generate`, { material }),
   publishLesson: (courseId, data) => post(`/teacher/courses/${courseId}/lessons`, data),
+  setLessonVideo: (courseId, lessonId, videoUrl) => put(`/teacher/courses/${courseId}/lessons/${lessonId}/video`, { videoUrl }),
   removeLesson: (courseId, lessonId) => del(`/teacher/courses/${courseId}/lessons/${lessonId}`),
   async downloadCsv(courseId) {
     const res = await request("GET", `/teacher/courses/${courseId}/export`, undefined, true);

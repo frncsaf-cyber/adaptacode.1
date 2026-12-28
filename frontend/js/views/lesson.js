@@ -3,6 +3,7 @@ import { api, ApiError } from "../api.js";
 import { state } from "../state.js";
 import { refreshUser, go } from "../main.js";
 import { $, esc, toast, playCorrectSound, playWrongSound } from "../ui.js";
+import { BASE_VIDEOS, youtubeId } from "../video.js";
 
 function heartsHtml(lives, maxLives) {
   let out = "";
@@ -90,6 +91,8 @@ export default async function render(root, { id }) {
         ? "Lección repasada. Ya habías ganado el XP de esta lección."
         : `¡Ganaste +${finalState.xpAwarded} XP! Ahora tienes ${finalState.totalXp} XP (Nivel ${finalState.level} · ${esc(finalState.levelName)}).`;
 
+    const videoId = youtubeId(session.videoUrl || BASE_VIDEOS[session.lessonSlug]);
+
     root.innerHTML = `
       <div class="quiz-wrap">
         <div class="card lesson-finish ${ok ? "ok" : "bad"}">
@@ -101,6 +104,7 @@ export default async function render(root, { id }) {
             <div class="mini-stat"><div class="k">Vidas</div><div class="v tab">${lives} / ${maxLives}</div></div>
             <div class="mini-stat"><div class="k">XP ganado</div><div class="v tab">${ok ? "+" + finalState.xpAwarded : "0"}</div></div>
           </div>
+          ${videoId ? `<div class="lesson-video"><button type="button" class="btn ghost" id="video">Ver solución en video</button></div>` : ""}
           <div class="actions" style="justify-content:center">
             ${ok
               ? `<a class="btn" href="#/lecciones">Volver al camino</a><button type="button" class="btn ghost" id="retry">Repasar lección</button>`
@@ -109,6 +113,11 @@ export default async function render(root, { id }) {
         </div>
       </div>`;
 
+    const videoBtn = $("#video", root);
+    if (videoBtn) videoBtn.onclick = () => {
+      videoBtn.parentElement.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${videoId}" title="Video de la solución" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <a class="small" href="https://www.youtube.com/watch?v=${videoId}" target="_blank" rel="noopener">Abrir en YouTube</a>`;
+    };
     const retry = $("#retry", root);
     if (retry) retry.onclick = () => render(root, { id: lessonId });
   }

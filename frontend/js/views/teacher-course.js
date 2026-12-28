@@ -2,7 +2,7 @@
 import { api } from "../api.js";
 import { $, esc, pct, bar, STATUS, toast, copyText } from "../ui.js";
 import { mountBear } from "../mascot.js";
-import { lessonsPanel } from "./teacher-lessons.js";
+import { lessonsPanel } from "./teacher-lessons.js?v=2";
 
 const TOPIC_LABEL = { var: "Variables", if: "Condic.", while: "While", for: "For", arr: "Arreglos", fn: "Funciones" };
 

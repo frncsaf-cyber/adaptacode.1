@@ -40,6 +40,13 @@ public class TeacherLessonController {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.publish(principal.id(), courseId, request));
     }
 
+    @PutMapping("/{lessonId}/video")
+    public ResponseEntity<Void> setVideo(@AuthenticationPrincipal UserPrincipal principal, @PathVariable Long courseId,
+                                         @PathVariable Long lessonId, @Valid @RequestBody VideoRequest request) {
+        service.setVideo(principal.id(), courseId, lessonId, request.videoUrl());
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping("/{lessonId}")
     public ResponseEntity<Void> remove(@AuthenticationPrincipal UserPrincipal principal, @PathVariable Long courseId,
                                        @PathVariable Long lessonId) {

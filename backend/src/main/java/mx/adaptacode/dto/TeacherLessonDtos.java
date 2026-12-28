@@ -31,8 +31,11 @@ public final class TeacherLessonDtos {
     public record PublishRequest(
             @NotBlank @Size(max = 120) String title,
             @Size(max = 255) String description,
-            @NotEmpty @Size(max = 10) List<DraftQuestion> questions
+            @NotEmpty @Size(max = 10) List<DraftQuestion> questions,
+            @Size(max = 255) String videoUrl
     ) {}
 
-    public record TeacherLessonDto(Long id, String title, int questionCount) {}
+    public record TeacherLessonDto(Long id, String title, int questionCount, String videoUrl) {}
+
+    public record VideoRequest(@Size(max = 255) String videoUrl) {}
 }

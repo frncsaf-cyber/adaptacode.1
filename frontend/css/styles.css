@@ -570,7 +570,11 @@ details.adv summary{cursor:pointer;font-weight:600;color:var(--mute)}
 .tl label,.tl legend{font-size:.85rem;font-weight:700}
 .tl textarea{resize:vertical;background:#fff}
 .tl textarea.mono{font:.88rem/1.6 var(--fm)}
-.tl input[type=text]{background:#fff}
+.tl input[type=text],.tl input[type=url]{background:#fff}
+.tl input[type=url]{border:1px solid var(--line);border-radius:7px;padding:.6rem .7rem;width:100%}
+.tl-video{display:flex;gap:.6rem;align-items:center}
+.lesson-video{margin:0 0 1.2rem}
+.lesson-video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-bottom:.4rem}
 .tl fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:.4rem}
 .tl-row{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap}
 .tl-item{border-top:1px solid var(--line);padding-top:.55rem}
@@ -582,3 +586,5 @@ details.adv summary{cursor:pointer;font-weight:600;color:var(--mute)}
 .teacher-lessons{max-width:760px;margin:0 auto 1.2rem}
 .teacher-lessons h2{margin-bottom:.5rem}
 .teacher-lessons .item{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;margin-top:.5rem}
+.tl-video input{flex:1;min-width:0}
+.tl-video .btn{white-space:nowrap}

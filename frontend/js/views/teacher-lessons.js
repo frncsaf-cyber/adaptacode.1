@@ -8,7 +8,7 @@ const MIN = 100, MAX = 4000;
 export function lessonsPanel(courseId) {
   const el = document.createElement("section");
   el.className = "tl";
-  let published = [], draft = [], material = "", title = "", busy = false;
+  let published = [], draft = [], material = "", title = "", video = "", busy = false;
 
   const counter = () => `${material.trim().length} / ${MAX} caracteres (mínimo ${MIN})`;
 
@@ -48,17 +48,22 @@ export function lessonsPanel(courseId) {
         <label for="tl-title">Título de la lección</label>
         <input id="tl-title" type="text" maxlength="120" value="${esc(title)}">
         ${draft.map(question).join("")}
+        <label for="tl-video">Video tutorial (opcional, enlace de YouTube)</label>
+        <input id="tl-video" type="url" value="${esc(video)}" placeholder="https://youtu.be/…">
         <div class="tl-row"><button type="button" class="btn ghost" id="tl-cancel">Descartar</button>
           <button type="button" class="btn" id="tl-pub" ${busy ? "disabled" : ""}>Publicar lección</button></div>
       </div>` : ""}
       ${published.length ? `<div class="tc-card tl-card"><b>Publicadas en este curso</b>
         ${published.map((l) => `<div class="tl-row tl-item"><span>${esc(l.title)} <span class="mute small">· ${l.questionCount} preguntas</span></span>
-          <button type="button" class="btn ghost sm" data-remove="${l.id}">Quitar</button></div>`).join("")}</div>` : ""}`;
+          <button type="button" class="btn ghost sm" data-remove="${l.id}">Quitar</button></div>
+          <div class="tl-video"><input type="url" value="${esc(l.videoUrl || "")}" placeholder="Video de YouTube (opcional)" data-url="${l.id}" aria-label="Video de ${esc(l.title)}">
+          <button type="button" class="btn ghost sm" data-save="${l.id}">Guardar video</button></div>`).join("")}</div>` : ""}`;
 
     $("#tl-mat", el).oninput = (e) => { material = e.target.value; $("#tl-count", el).textContent = counter(); };
     $("#tl-gen", el).onclick = generate;
     if (!draft.length) return bindRemove();
     $("#tl-title", el).oninput = (e) => { title = e.target.value; };
+    $("#tl-video", el).oninput = (e) => { video = e.target.value; };
     $("#tl-cancel", el).onclick = () => { if (confirm("¿Descartar estas preguntas?")) { draft = []; draw(); } };
     $("#tl-pub", el).onclick = publish;
     el.querySelectorAll("[data-k]").forEach((t) => (t.oninput = () => {
@@ -79,6 +84,11 @@ export function lessonsPanel(courseId) {
   }
 
   function bindRemove() {
+    el.querySelectorAll("[data-save]").forEach((b) => (b.onclick = async () => {
+      const url = el.querySelector(`[data-url="${b.dataset.save}"]`).value.trim();
+      try { await api.setLessonVideo(courseId, b.dataset.save, url); toast(url ? "Video guardado" : "Video quitado"); await load(); }
+      catch (e) { toast(e.message, "bad"); }
+    }));
     el.querySelectorAll("[data-remove]").forEach((b) => (b.onclick = async () => {
       if (!confirm("Los alumnos dejarán de ver esta lección. ¿Quitarla?")) return;
       try { await api.removeLesson(courseId, b.dataset.remove); toast("Lección quitada"); await load(); }
@@ -102,9 +112,9 @@ export function lessonsPanel(courseId) {
     if (!title.trim()) { toast("Ponle un título a la lección.", "bad"); return $("#tl-title", el).focus(); }
     busy = true; draw();
     try {
-      await api.publishLesson(courseId, { title: title.trim(), description: "", questions: draft });
+      await api.publishLesson(courseId, { title: title.trim(), description: "", questions: draft, videoUrl: video.trim() });
       toast("Lección publicada");
-      draft = []; material = ""; title = "";
+      draft = []; material = ""; title = ""; video = "";
       await load().catch(() => {});
     } catch (e) { toast(e.message, "bad"); }
     busy = false; draw();
