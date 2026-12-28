@@ -12,7 +12,7 @@ const VIEWS = {
   leccion: () => import("./views/lesson.js"),
   ruta: () => import("./views/roadmap.js"),
   ejercicio: () => import("./views/exercise.js"),
-  progreso: () => import("./views/progress.js"),
+  progreso: () => import("./views/progress.js?v=2"),
   unirse: () => import("./views/join.js"),
   "prueba-nivel": () => import("./views/placement.js"),
   espera: () => import("./views/waiting.js"),

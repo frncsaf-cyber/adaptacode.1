@@ -1,38 +1,59 @@
-// Mi progreso: errores frecuentes, actividad semanal, logros y repaso.
+// Mi progreso como reporte del tutor: error principal, dominio por tema, semana y logros.
 import { api } from "../api.js";
 import { state } from "../state.js";
-import { esc } from "../ui.js";
+import { $, esc } from "../ui.js";
+import { mountBear } from "../mascot.js";
+
+// Ejemplo fijo por cada categoría que clasifica TutorService (no es el código del alumno).
+const EJEMPLOS = {
+  "falta return": ["se te olvida el return", "function suma(a, b) {\n  a + b;", "  return a + b;", "\n}"],
+  "variable no definida": ["usar variables sin declararlas", "total = total + n;", "let total = 0;\ntotal = total + n;", ""],
+  "bucle": ["los ciclos que no terminan", "while (i < 5) {\n  total += i;", "  total += i;\n  i++;", "\n}"],
+  "sintaxis": ["la sintaxis", "if (x > 0 {", "if (x > 0) {", "\n}"],
+  "nombre de función": ["cambiar el nombre de la función", "function sumar(a, b) {", "function suma(a, b) {", "\n}"],
+  "resultado incorrecto": ["llegar al resultado esperado", "for (let i = 1; i < n; i++)", "for (let i = 1; i <= n; i++)", ""],
+};
 
 export default async function render(root) {
-  const p = await api.progress(state.courseId);
-  const max = Math.max(1, ...p.last7DaysActivity.map((d) => d.attempts));
-  const wd = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("es-MX", { weekday: "narrow" });
-  const achievements = p.achievements || [];
+  const [p, rm] = await Promise.all([api.progress(state.courseId), api.roadmap(state.courseId)]);
+  const top = p.topErrors[0];
+  const ej = top && EJEMPLOS[top.category];
   const rev = p.reviewSuggestion;
-  const revHref = rev ? (rev.kind === "LESSON" ? `#/leccion/${rev.targetId}` : `#/ejercicio/${rev.targetId}`) : "";
+  const href = rev ? (rev.kind === "LESSON" ? `#/leccion/${rev.targetId}` : `#/ejercicio/${rev.targetId}`) : "";
+  const logros = p.achievements || [];
+  const max = Math.max(1, ...p.last7DaysActivity.map((d) => d.attempts));
+  const dia = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("es-MX", { weekday: "short" });
+  const frase = ej ? `Lo que más te cuesta: ${ej[0]}.` : top ? `Lo que más te cuesta: ${top.category}.` : "Todavía no tengo errores tuyos que revisar.";
+  const antes = ej && ej[1].slice(0, ej[1].lastIndexOf("\n") + 1);
 
-  root.innerHTML = `<div class="head"><div><h1>Mi progreso</h1><p>${p.totalAttempts} intentos · ${p.solvedCount} de ${p.totalExercises} ejercicios resueltos</p></div></div>
-  ${rev ? `<div class="callout warn" style="margin-bottom:1rem">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
-      <div>
-        <div class="small mute" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">Repasa tus errores</div>
-        <b>${esc(rev.title)}</b>
-        <p class="mute" style="margin:.15rem 0 0">${esc(rev.reason)}</p>
+  root.innerHTML = `<div class="rep">
+    <h1>Mi progreso</h1>
+    <p class="mute">${p.solvedCount} de ${p.totalExercises} ejercicios resueltos en ${p.totalAttempts} intentos</p>
+
+    <section class="rep-oso">
+      <div id="bear"></div>
+      <div class="rep-globo">
+        <h2>${esc(frase)}</h2>
+        ${top ? `<p class="mute">Te ha pasado ${top.count} ${top.count === 1 ? "vez" : "veces"}.</p>` : ""}
+        ${ej ? `<div class="rep-codigo"><figure><figcaption>Así falla</figcaption><pre>${esc(ej[1] + ej[3])}</pre></figure>
+          <figure class="bien"><figcaption>Así funciona</figcaption><pre>${esc(antes + ej[2] + ej[3])}</pre></figure></div>` : ""}
+        ${rev ? `<a class="btn" href="${href}">Repasar ${esc(rev.title)}</a>` : ""}
       </div>
-      <a class="btn sm" href="${revHref}">Repasar</a>
-    </div>
-  </div>` : ""}
-  <div class="grid g2">
-    <div class="card"><h2>Errores más frecuentes</h2>${p.topErrors.length ? `<div class="list">${p.topErrors.map((e) => `<div class="item"><span style="text-transform:capitalize">${esc(e.category)}</span><span class="pill bad tab">${e.count}</span></div>`).join("")}</div>` : `<p class="mute">Sin errores registrados todavía.</p>`}</div>
-    <div class="card"><h2>Actividad de los últimos 7 días</h2><div style="display:flex;gap:.5rem;align-items:flex-end;height:120px">${p.last7DaysActivity.map((d) => `<div style="flex:1;text-align:center;font-size:.72rem" class="mute"><div style="height:${Math.max(3, (d.attempts / max) * 84)}px;background:var(--accent);border-radius:4px 4px 0 0;margin-bottom:.25rem" title="${d.attempts} intentos"></div>${wd(d.date)}<div class="tab">${d.attempts}</div></div>`).join("")}</div></div>
-  </div>
-  ${achievements.length ? `<div class="card" style="margin-top:1rem">
-    <h2>Logros <span class="pill ok">${achievements.filter((a) => a.unlocked).length} / ${achievements.length}</span></h2>
-    <div class="badges-grid">
-      ${achievements.map((a) => `<div class="badge-card ${a.unlocked ? "on" : "off"}">
-        <span class="badge-mark" aria-hidden="true">${a.unlocked ? "★" : "○"}</span>
-        <div><b>${esc(a.title)}</b><div class="small mute">${esc(a.description)}</div></div>
-      </div>`).join("")}
-    </div>
-  </div>` : ""}`;
+    </section>
+
+    <section><h2>Lo que dominas</h2>
+      <ol class="rep-linea">${rm.topics.map((t) => `<li class="${t.done ? "done" : t.unlocked ? "open" : "locked"}" style="--m:${Math.round((t.mastery || 0) * 100)}">
+        <span class="rep-punto" aria-hidden="true"></span><b>${esc(t.shortTitle || t.title)}</b><span class="mute small">${t.unlocked ? Math.round((t.mastery || 0) * 100) + "%" : "Bloqueado"}</span></li>`).join("")}</ol>
+    </section>
+
+    <section><h2>Tu semana</h2>
+      <ul class="rep-semana">${p.last7DaysActivity.map((d) => `<li><span class="rep-dia" style="--i:${d.attempts ? 0.25 + 0.75 * (d.attempts / max) : 0}">${d.attempts}</span><span class="small mute">${dia(d.date)}</span></li>`).join("")}</ul>
+      <p class="mute small">El número es de intentos por día.</p>
+    </section>
+
+    ${logros.length ? `<section><h2>Logros, ${logros.filter((a) => a.unlocked).length} de ${logros.length}</h2>
+      <ul class="rep-sellos">${logros.map((a) => `<li class="${a.unlocked ? "on" : ""}"><b>${esc(a.title)}</b><span class="small">${esc(a.description)}</span></li>`).join("")}</ul>
+    </section>` : ""}
+  </div>`;
+  mountBear($("#bear", root), { size: 130 });
 }
